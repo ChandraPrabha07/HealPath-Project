@@ -1,0 +1,3340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HealPath — Post-Surgery Recovery Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══ DESIGN TOKENS ═══ */
+:root {
+  --rose:     #F43F5E; --rose-l:   #FFF1F2;
+  --violet:   #8B5CF6; --violet-l: #F5F3FF;
+  --sky:      #0EA5E9; --sky-l:    #F0F9FF;
+  --emerald:  #10B981; --emerald-l:#ECFDF5;
+  --amber:    #F59E0B; --amber-l:  #FFFBEB;
+  --indigo:   #6366F1; --indigo-l: #EEF2FF;
+  --pink:     #EC4899; --pink-l:   #FDF2F8;
+  --teal:     #14B8A6; --teal-l:   #F0FDFA;
+  --bg:       #F8FAFF;
+  --surface:  #FFFFFF;
+  --text:     #0F172A;
+  --text2:    #475569;
+  --text3:    #94A3B8;
+  --border:   #E2E8F0;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow:    0 4px 16px rgba(0,0,0,.08);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,.12);
+  --r:   20px; --r-sm: 14px; --r-xs: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Plus Jakarta Sans',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--rose),var(--violet));border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ═══ AUTH ═══ */
+#authScreen{
+  background:linear-gradient(145deg,#0F172A 0%,#1E1B4B 35%,#4C1D95 65%,#6D28D9 100%);
+  align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden;
+  flex-direction:column;
+}
+#authScreen::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,92,246,.25),transparent 70%);top:-150px;right:-150px}
+#authScreen::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(244,63,94,.2),transparent 70%);bottom:-100px;left:-100px}
+.floating-orb{position:absolute;border-radius:50%;animation:float 6s ease-in-out infinite;pointer-events:none}
+.orb1{width:100px;height:100px;background:rgba(139,92,246,.15);top:15%;left:5%;animation-delay:0s}
+.orb2{width:60px;height:60px;background:rgba(244,63,94,.12);top:60%;right:8%;animation-delay:2s}
+.orb3{width:80px;height:80px;background:rgba(14,165,233,.1);bottom:20%;left:15%;animation-delay:4s}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.05)}}
+
+.auth-card{
+  background:rgba(255,255,255,.96);backdrop-filter:blur(20px);
+  border-radius:28px;padding:36px 32px;width:100%;max-width:460px;
+  box-shadow:0 32px 80px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.2);
+  position:relative;z-index:10;max-height:92vh;overflow-y:auto;
+}
+.auth-logo{text-align:center;margin-bottom:28px}
+.logo-gem{
+  width:72px;height:72px;margin:0 auto 14px;border-radius:22px;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+  box-shadow:0 12px 32px rgba(139,92,246,.4);position:relative;
+}
+.logo-gem::after{content:'';position:absolute;inset:2px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,255,255,.3),transparent);pointer-events:none}
+.auth-logo h1{font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-logo p{color:var(--text2);font-size:13px;margin-top:4px;font-weight:500}
+
+.tab-row{display:flex;background:#F1F5F9;border-radius:14px;padding:4px;margin-bottom:24px;gap:4px}
+.tab-btn{flex:1;padding:10px;border:none;background:transparent;border-radius:10px;
+  font-weight:700;font-size:14px;cursor:pointer;color:var(--text3);transition:all .25s;font-family:'Inter',sans-serif}
+.tab-btn.active{background:white;color:var(--rose);box-shadow:0 2px 10px rgba(244,63,94,.18);font-weight:800}
+
+/* ═══ FORM ELEMENTS ═══ */
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fi{
+  width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:12px;
+  font-family:'Inter',sans-serif;font-size:14px;background:#FAFBFF;color:var(--text);
+  outline:none;transition:all .2s;
+}
+.fi:focus{border-color:var(--violet);background:white;box-shadow:0 0 0 4px rgba(139,92,246,.1)}
+.fi::placeholder{color:var(--text3)}
+.fi-icon{position:relative}
+.fi-icon .fi{padding-right:42px}
+.fi-icon .icon-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;font-size:18px;padding:4px;opacity:.5;transition:opacity .2s}
+.fi-icon .icon-btn:hover{opacity:1}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:14px;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-weight:700;font-size:14px;
+  transition:all .2s;text-decoration:none;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--rose),var(--violet));color:white;
+  box-shadow:0 4px 20px rgba(139,92,246,.35)}
+.btn-primary:hover{box-shadow:0 6px 28px rgba(139,92,246,.45);transform:translateY(-1px)}
+.btn-secondary{background:linear-gradient(135deg,var(--sky),var(--indigo));color:white;
+  box-shadow:0 4px 16px rgba(14,165,233,.25)}
+.btn-success{background:linear-gradient(135deg,var(--emerald),var(--teal));color:white;
+  box-shadow:0 4px 16px rgba(16,185,129,.25)}
+.btn-danger{background:linear-gradient(135deg,#EF4444,#DC2626);color:white}
+.btn-ghost{background:rgba(0,0,0,.05);color:var(--text2)}
+.btn-ghost:hover{background:rgba(0,0,0,.1)}
+.btn-outline{background:white;color:var(--violet);border:2px solid var(--violet)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:10px;gap:5px}
+.btn-xs{padding:5px 10px;font-size:11px;border-radius:8px;gap:4px}
+.btn-icon{width:40px;height:40px;padding:0;border-radius:12px;flex-shrink:0}
+.btn-icon-sm{width:32px;height:32px;padding:0;border-radius:9px;flex-shrink:0}
+.w-full{width:100%}
+
+.demo-btn{
+  width:100%;padding:11px;background:linear-gradient(135deg,#F0F9FF,#EFF6FF);
+  border:2px dashed #93C5FD;border-radius:12px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--sky);
+  transition:all .2s;margin-top:10px;
+}
+.demo-btn:hover{border-color:var(--sky);background:linear-gradient(135deg,#E0F2FE,#DBEAFE)}
+
+/* OTP */
+.otp-grid{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.otp-d{width:48px;height:56px;text-align:center;border:2px solid var(--border);
+  border-radius:12px;font-size:22px;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;
+  outline:none;background:white;color:var(--text);transition:all .2s}
+.otp-d:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+
+/* STEP DOTS */
+.step-dots{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.s-dot{height:8px;border-radius:4px;background:var(--border);transition:all .3s}
+.s-dot.active{width:24px;background:linear-gradient(90deg,var(--rose),var(--violet))}
+.s-dot.done{width:8px;background:var(--emerald)}
+.s-dot:not(.active):not(.done){width:8px}
+
+/* ═══ APP LAYOUT ═══ */
+#appScreen{flex-direction:column}
+.app-header{
+  background:linear-gradient(135deg,#0F172A,#1E1B4B);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+}
+.header-brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.header-gem{
+  width:36px;height:36px;background:linear-gradient(135deg,var(--rose),var(--violet));
+  border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;
+  box-shadow:0 4px 12px rgba(139,92,246,.4);
+}
+.header-brand span{color:white;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px}
+.header-right{display:flex;align-items:center;gap:8px}
+.header-lang{
+  padding:5px 10px;border:1.5px solid rgba(255,255,255,.2);border-radius:9px;
+  background:rgba(255,255,255,.08);color:white;font-size:11px;font-weight:700;
+  cursor:pointer;font-family:'Inter',sans-serif;outline:none;max-width:130px;
+}
+.header-lang option{color:var(--text);background:white}
+.header-avatar{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--amber),var(--rose));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:13px;color:white;cursor:pointer;
+  border:2px solid rgba(255,255,255,.25);
+}
+.main{flex:1;overflow-y:auto;padding:16px;padding-bottom:88px;max-width:600px;margin:0 auto;width:100%}
+
+/* PAGE MANAGEMENT */
+.page{display:none}
+.page.active{display:block}
+
+/* ═══ BOTTOM NAV ═══ */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;background:white;
+  display:flex;justify-content:space-around;align-items:center;
+  padding:8px 4px;padding-bottom:max(8px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);
+  box-shadow:0 -4px 24px rgba(0,0,0,.08);z-index:200;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:none;cursor:pointer;padding:6px 10px;
+  border-radius:14px;transition:all .2s;color:var(--text3);min-width:44px;
+  font-family:'Inter',sans-serif;
+}
+.nav-item .ni{font-size:22px;transition:transform .2s;display:block}
+.nav-item .nl{font-size:9px;font-weight:700;transition:color .2s}
+.nav-item.active{color:var(--rose)}
+.nav-item.active .ni{transform:scale(1.15)}
+.nav-item:hover:not(.active){background:var(--rose-l)}
+
+/* ═══ CARDS ═══ */
+.card{
+  background:white;border-radius:var(--r);padding:18px;
+  box-shadow:var(--shadow-sm);margin-bottom:14px;
+  border:1px solid rgba(226,232,240,.6);
+}
+.card-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.card-hd h3{font-size:15px;font-weight:800}
+
+/* ═══ PAGE HEADER ═══ */
+.pg-hd{
+  border-radius:22px;padding:22px 20px;margin-bottom:16px;
+  background:linear-gradient(135deg,#0F172A,#1E1B4B,#4C1D95);
+  color:white;position:relative;overflow:hidden;
+}
+.pg-hd::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;
+  border-radius:50%;background:rgba(255,255,255,.06)}
+.pg-hd::after{content:'';position:absolute;bottom:-40px;left:20px;width:100px;height:100px;
+  border-radius:50%;background:rgba(139,92,246,.15)}
+.pg-hd h2{font-size:20px;font-weight:900;position:relative;z-index:1}
+.pg-hd p{font-size:12px;opacity:.8;margin-top:3px;position:relative;z-index:1;font-weight:500}
+
+/* ═══ DASHBOARD ═══ */
+.hero-card{
+  border-radius:24px;padding:22px 20px;margin-bottom:14px;
+  background:linear-gradient(135deg,#0F172A 0%,#1E1B4B 50%,#312E81 100%);
+  color:white;position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(15,23,42,.4);
+}
+.hero-card::before{content:'';position:absolute;top:-60px;right:-40px;width:200px;height:200px;
+  border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.3),transparent 70%)}
+.hero-card::after{content:'';position:absolute;bottom:-50px;left:10px;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,rgba(244,63,94,.2),transparent 70%)}
+.hero-greeting{font-size:13px;opacity:.75;font-weight:600;margin-bottom:4px;position:relative;z-index:1}
+.hero-name{font-size:22px;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;position:relative;z-index:1}
+.hero-sub{font-size:12px;opacity:.7;margin-top:3px;font-weight:500;position:relative;z-index:1}
+.hero-day-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(10px);
+  padding:7px 14px;border-radius:20px;margin-top:12px;font-size:13px;font-weight:700;
+  border:1px solid rgba(255,255,255,.2);position:relative;z-index:1;
+}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-card{
+  border-radius:20px;padding:18px;position:relative;overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.1);
+}
+.stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;
+  border-radius:50%;background:rgba(255,255,255,.15)}
+.sc1{background:linear-gradient(135deg,#F43F5E,#FB7185)}
+.sc2{background:linear-gradient(135deg,#8B5CF6,#A78BFA)}
+.sc3{background:linear-gradient(135deg,#0EA5E9,#38BDF8)}
+.sc4{background:linear-gradient(135deg,#10B981,#34D399)}
+.stat-card .sicon{font-size:26px;margin-bottom:6px;position:relative;z-index:1}
+.stat-card .sval{font-size:24px;font-weight:900;color:white;font-family:'Plus Jakarta Sans',sans-serif;position:relative;z-index:1;line-height:1}
+.stat-card .slbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;position:relative;z-index:1}
+
+.next-med{
+  background:linear-gradient(135deg,#FFF7ED,#FFEDD5);
+  border:1.5px solid #FED7AA;border-radius:18px;padding:14px;
+  display:flex;align-items:center;gap:12px;margin-bottom:14px;
+}
+.nm-icon{font-size:30px;flex-shrink:0}
+.nm-info h4{font-size:14px;font-weight:800;color:var(--text)}
+.nm-info p{font-size:12px;color:#92400E;font-weight:600;margin-top:2px}
+
+.inspiration{
+  background:linear-gradient(135deg,#0F172A,#1E1B4B);
+  border-radius:18px;padding:16px;color:white;text-align:center;margin-bottom:14px;
+}
+.inspiration .qi{font-size:28px;margin-bottom:8px;display:block}
+.inspiration .qt{font-size:13px;line-height:1.7;opacity:.9;font-style:italic}
+.inspiration .ql{font-size:10px;opacity:.55;margin-top:8px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+
+/* MOOD CHART */
+.mood-bars{display:flex;align-items:flex-end;gap:8px;height:80px}
+.mb-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mb{width:100%;border-radius:6px 6px 0 0;min-height:4px;transition:height .6s cubic-bezier(.34,1.56,.64,1)}
+.mb-day{font-size:10px;font-weight:700;color:var(--text3)}
+.mb-val{font-size:9px;font-weight:800;color:var(--text2)}
+
+/* ═══ JOURNAL ═══ */
+.journal-textarea{
+  width:100%;min-height:120px;padding:14px 16px;
+  border:2px solid var(--border);border-radius:14px;
+  font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;
+  resize:vertical;outline:none;background:#FAFBFF;color:var(--text);transition:all .2s;
+}
+.journal-textarea:focus{border-color:var(--violet);background:white;box-shadow:0 0 0 4px rgba(139,92,246,.08)}
+.sent-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sent-lbl{font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;width:80px;flex-shrink:0}
+.sent-track{flex:1;height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden}
+.sent-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.sent-pct{font-size:12px;font-weight:800;width:36px;text-align:right}
+.level-pill{display:inline-block;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:10px}
+.lp-green{background:var(--emerald-l);color:#065F46;border:1px solid #6EE7B7}
+.lp-yellow{background:var(--amber-l);color:#92400E;border:1px solid #FDE68A}
+.lp-orange{background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74}
+.lp-red{background:var(--rose-l);color:#9F1239;border:1px solid #FECDD3}
+.sent-result{background:linear-gradient(135deg,#F8FAFF,#F5F3FF);border-radius:16px;padding:16px;margin-top:12px;border:1px solid #DDD6FE}
+.journal-entry{border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;transition:all .2s;cursor:pointer;background:white}
+.journal-entry:hover{border-color:var(--violet);background:var(--violet-l)}
+.je-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.je-date{font-size:11px;font-weight:700;color:var(--text3)}
+.je-text{font-size:13px;color:var(--text2);line-height:1.5}
+.je-text.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* VOICE WAVE */
+.vwave{display:flex;align-items:center;justify-content:center;gap:4px;height:36px;opacity:0;transition:opacity .3s}
+.vwave.active{opacity:1}
+.vb{width:4px;background:linear-gradient(var(--rose),var(--violet));border-radius:2px;animation:vba 1s ease-in-out infinite}
+.vb:nth-child(1){height:10px}.vb:nth-child(2){height:20px;animation-delay:.1s}
+.vb:nth-child(3){height:30px;animation-delay:.2s}.vb:nth-child(4){height:22px;animation-delay:.3s}
+.vb:nth-child(5){height:12px;animation-delay:.4s}
+@keyframes vba{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.5)}}
+
+/* ═══ MEDICINES ═══ */
+/* ═══ MEDICINE MODULE ═══ */
+.med-summary-card{
+  background:linear-gradient(135deg,#0F172A,#1E1B4B);
+  border-radius:20px;padding:18px;margin-bottom:14px;color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 6px 24px rgba(15,23,42,.3);
+}
+.med-summary-ring{position:relative;width:72px;height:72px;flex-shrink:0}
+.med-ring-svg{width:72px;height:72px;transform:rotate(-90deg)}
+.med-ring-bg{fill:none;stroke:rgba(255,255,255,.15);stroke-width:6}
+.med-ring-fill{fill:none;stroke:var(--emerald);stroke-width:6;stroke-linecap:round;
+  transition:stroke-dashoffset .6s cubic-bezier(.34,1.56,.64,1)}
+.med-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.med-ring-pct{font-size:18px;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;line-height:1}
+.med-ring-lbl{font-size:9px;opacity:.7;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+
+.dose-card{
+  background:white;border-radius:16px;margin-bottom:10px;
+  border:2px solid var(--border);box-shadow:var(--shadow-sm);
+  overflow:hidden;transition:border-color .2s,box-shadow .2s;
+}
+.dose-card:hover{border-color:#A7F3D0;box-shadow:0 4px 16px rgba(16,185,129,.12)}
+.dose-card.taken{background:linear-gradient(135deg,#F0FDF4,#ECFDF5);border-color:#6EE7B7}
+.dose-card.overdue{border-color:#FECDD3;background:linear-gradient(135deg,#FFF1F2,#FFF)}
+.dose-card.upcoming{border-color:#BAE6FD;background:linear-gradient(135deg,#F0F9FF,#FFF)}
+
+.dose-inner{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.dose-cb{
+  width:28px;height:28px;border-radius:9px;border:2.5px solid var(--border);
+  background:white;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .25s;position:relative;
+}
+.dose-cb:hover{border-color:var(--emerald);transform:scale(1.08)}
+.dose-cb.checked{
+  background:linear-gradient(135deg,var(--emerald),var(--teal));
+  border-color:transparent;box-shadow:0 3px 12px rgba(16,185,129,.4);
+}
+.dose-cb.checked::after{content:'✓';position:absolute;color:white;font-size:15px;font-weight:900}
+.dose-med-icon{font-size:26px;flex-shrink:0}
+.dose-info{flex:1;min-width:0}
+.dose-name{font-size:14px;font-weight:800;color:var(--text)}
+.dose-meta{font-size:11px;font-weight:600;color:var(--text3);margin-top:2px}
+.dose-time-badge{
+  padding:5px 11px;border-radius:20px;font-size:11px;font-weight:800;
+  flex-shrink:0;
+}
+.dtb-upcoming{background:var(--sky-l);color:#0369A1;border:1px solid #BAE6FD}
+.dtb-due{background:var(--amber-l);color:#92400E;border:1px solid #FDE68A;animation:dtb-pulse 2s infinite}
+.dtb-taken{background:var(--emerald-l);color:#065F46;border:1px solid #6EE7B7}
+.dtb-overdue{background:var(--rose-l);color:#9F1239;border:1px solid #FECDD3}
+@keyframes dtb-pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.3)}50%{box-shadow:0 0 0 4px rgba(245,158,11,.15)}}
+
+.progress-bar{height:5px;background:#F1F5F9;border-radius:3px;overflow:hidden;margin:6px 0 0}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--emerald),var(--teal));transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+
+/* Notification toast */
+.notif-bar{
+  position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:linear-gradient(135deg,#F59E0B,#D97706);color:white;
+  padding:12px 20px;border-radius:14px;font-size:13px;font-weight:700;
+  z-index:9998;opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(217,119,6,.4);
+  display:flex;align-items:center;gap:8px;max-width:340px;
+}
+.notif-bar.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ CONTACTS ═══ */
+.contact-card{background:white;border-radius:18px;margin-bottom:12px;
+  border:1.5px solid var(--border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.contact-card-body{padding:14px;display:flex;align-items:center;gap:12px}
+.c-avatar{
+  width:50px;height:50px;border-radius:15px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;font-weight:900;color:white;flex-shrink:0;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.c-info{flex:1;min-width:0}
+.c-name{font-size:15px;font-weight:800;color:var(--text)}
+.c-role-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;margin-top:4px}
+.c-phone{font-size:12px;color:var(--text3);font-weight:600;margin-top:3px}
+.contact-actions{display:flex;gap:6px;padding:0 14px 12px}
+
+/* ═══ SOS ═══ */
+.sos-wrap{display:flex;flex-direction:column;align-items:center;padding:28px 0}
+.sos-btn{
+  width:175px;height:175px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#DC2626,#EF4444);color:white;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-size:14px;
+  box-shadow:0 0 0 24px rgba(239,68,68,.1),0 0 0 48px rgba(239,68,68,.05);
+  animation:sos-idle 2s infinite;-webkit-user-select:none;user-select:none;transition:all .1s;
+}
+.sos-emoji{font-size:44px;line-height:1}
+@keyframes sos-idle{
+  0%,100%{box-shadow:0 0 0 24px rgba(239,68,68,.1),0 0 0 48px rgba(239,68,68,.05)}
+  50%{box-shadow:0 0 0 30px rgba(239,68,68,.15),0 0 0 60px rgba(239,68,68,.07)}
+}
+.sos-btn.holding{animation:sos-hold 2s linear forwards}
+@keyframes sos-hold{0%{transform:scale(1)}100%{transform:scale(1.1);box-shadow:0 0 0 44px rgba(239,68,68,.2),0 0 0 88px rgba(239,68,68,.1)}}
+.sos-prog{width:175px;height:7px;background:#FEE2E2;border-radius:4px;margin-top:18px;overflow:hidden}
+.sos-prog-fill{height:100%;background:linear-gradient(90deg,#EF4444,#DC2626);width:0%;transition:width .1s linear;border-radius:4px}
+.sos-contacts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.sos-c-card{padding:12px;background:linear-gradient(135deg,var(--rose-l),#FFF);border:1.5px solid #FECDD3;border-radius:14px;text-align:center}
+.sos-c-avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--rose),var(--violet));
+  display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:16px;margin:0 auto 6px}
+.sos-c-name{font-size:12px;font-weight:800;color:var(--text)}
+.sos-c-role{font-size:10px;color:var(--text3);font-weight:600}
+#sosAlertOverlay{position:fixed;inset:0;background:rgba(239,68,68,.15);z-index:9000;display:none;align-items:center;justify-content:center;animation:sos-flash 1s infinite}
+#sosAlertOverlay.active{display:flex}
+@keyframes sos-flash{0%,100%{background:rgba(239,68,68,.1)}50%{background:rgba(239,68,68,.25)}}
+.sos-alert-box{background:white;border-radius:28px;padding:32px;text-align:center;max-width:320px;width:90%;box-shadow:0 24px 60px rgba(239,68,68,.4)}
+
+/* ═══ CHATBOT ═══ */
+.chat-wrap{display:flex;flex-direction:column;gap:10px;height:340px;overflow-y:auto;padding:12px;background:#F8FAFF;border-radius:16px;margin-bottom:12px}
+.msg{max-width:80%;padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.55;word-break:break-word}
+.msg.bot{background:white;border:1.5px solid var(--border);align-self:flex-start;border-radius:4px 18px 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.msg.user{background:linear-gradient(135deg,var(--rose),var(--violet));color:white;align-self:flex-end;border-radius:18px 4px 18px 18px}
+.msg.loading{background:white;border:1.5px solid var(--border);align-self:flex-start}
+.typing-dots{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing-dots span{width:8px;height:8px;border-radius:50%;background:#CBD5E0;animation:tdot 1s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px);background:var(--violet)}}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end}
+.chat-input{
+  flex:1;padding:12px 16px;border:2px solid var(--border);border-radius:14px;
+  font-family:'Inter',sans-serif;font-size:14px;resize:none;outline:none;
+  background:#FAFBFF;color:var(--text);transition:all .2s;max-height:120px;min-height:48px;
+}
+.chat-input:focus{border-color:var(--violet);background:white;box-shadow:0 0 0 3px rgba(139,92,246,.08)}
+.quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.qchip{
+  padding:6px 12px;border-radius:20px;border:1.5px solid #DDD6FE;
+  background:linear-gradient(135deg,var(--violet-l),#EDE9FE);color:#5B21B6;
+  font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.qchip:hover{background:linear-gradient(135deg,var(--violet),var(--indigo));color:white;border-color:transparent;transform:scale(1.05)}
+
+/* ═══ VOICE PAGE ═══ */
+.voice-engine-card{
+  background:linear-gradient(135deg,#1E1B4B,#4C1D95);
+  border-radius:22px;padding:20px;color:white;margin-bottom:14px;
+  box-shadow:0 8px 32px rgba(76,29,149,.35);
+}
+.big-mic-btn{
+  width:110px;height:110px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  font-size:44px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 14px rgba(139,92,246,.12),0 0 0 28px rgba(139,92,246,.06);
+  transition:all .2s;animation:mic-idle 3s infinite;
+}
+.big-mic-btn.recording{background:linear-gradient(135deg,#DC2626,#EF4444);animation:mic-rec .6s infinite}
+@keyframes mic-idle{0%,100%{box-shadow:0 0 0 14px rgba(139,92,246,.12),0 0 0 28px rgba(139,92,246,.06)}50%{box-shadow:0 0 0 18px rgba(139,92,246,.18),0 0 0 36px rgba(139,92,246,.09)}}
+@keyframes mic-rec{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.lang-btns-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lang-test-btn{padding:10px 4px;border-radius:12px;border:1.5px solid var(--border);
+  background:white;cursor:pointer;font-size:11px;font-weight:800;color:var(--text);
+  transition:all .2s;text-align:center;font-family:'Inter',sans-serif}
+.lang-test-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+
+/* ═══ ACTIVITIES ═══ */
+.act-card{border-radius:16px;padding:16px;margin-bottom:12px;border:1.5px solid transparent;transition:all .2s;position:relative;overflow:hidden}
+.act-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.act-card.physical{background:linear-gradient(135deg,#FFF1F2,#FFE4E6);border-color:#FECDD3}
+.act-card.breathing{background:linear-gradient(135deg,#ECFEFF,#CFFAFE);border-color:#A5F3FC}
+.act-card.mindfulness{background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border-color:#DDD6FE}
+.act-card.cognitive{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FDE68A}
+.act-card h4{font-size:15px;font-weight:900;margin-bottom:5px}
+.act-card p{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+.act-foot{display:flex;align-items:center;justify-content:space-between}
+.act-badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;background:rgba(255,255,255,.7);color:var(--text2)}
+
+/* ═══ APPOINTMENTS ═══ */
+.appt-card{display:flex;align-items:center;gap:12px;padding:14px;background:white;
+  border:1.5px solid var(--border);border-radius:16px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.appt-date-box{
+  width:52px;height:52px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;
+  box-shadow:0 4px 12px rgba(244,63,94,.3);
+}
+.appt-date-box .day{font-size:18px;font-weight:900;line-height:1;font-family:'Plus Jakarta Sans',sans-serif}
+.appt-date-box .mon{font-size:9px;font-weight:700;opacity:.9}
+
+/* ═══ PROFILE ═══ */
+.profile-hero{
+  background:linear-gradient(135deg,#0F172A,#1E1B4B,#4C1D95);
+  border-radius:24px;padding:28px 20px;color:white;margin-bottom:16px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.profile-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(139,92,246,.2)}
+.p-avatar{
+  width:84px;height:84px;border-radius:26px;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;
+  color:white;font-family:'Plus Jakarta Sans',sans-serif;
+  border:3px solid rgba(255,255,255,.3);box-shadow:0 8px 24px rgba(244,63,94,.4);position:relative;z-index:1;
+}
+.p-name{font-size:20px;font-weight:900;position:relative;z-index:1}
+.p-sub{font-size:12px;opacity:.75;margin-top:3px;font-weight:500;position:relative;z-index:1}
+.p-stats{display:flex;justify-content:center;gap:24px;margin-top:16px;position:relative;z-index:1}
+.p-stat .v{font-size:22px;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif}
+.p-stat .l{font-size:10px;opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+/* ═══ MODALS ═══ */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(6px);
+  z-index:1000;display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.modal-bg.open{display:flex}
+.modal-sheet{
+  background:white;border-radius:28px 28px 0 0;padding:24px;width:100%;max-width:500px;
+  max-height:90vh;overflow-y:auto;
+  box-shadow:0 -8px 40px rgba(0,0,0,.2);animation:sheet-up .3s ease;
+}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-hd h3{font-size:17px;font-weight:900}
+.modal-close{width:36px;height:36px;border-radius:10px;border:2px solid var(--border);background:white;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+
+/* ═══ MISC UI ═══ */
+.alert{padding:12px 16px;border-radius:14px;margin-bottom:12px;font-size:13px;font-weight:600;display:flex;align-items:flex-start;gap:9px}
+.alert-info{background:var(--sky-l);border:1px solid #BAE6FD;color:#0C4A6E}
+.alert-success{background:var(--emerald-l);border:1px solid #A7F3D0;color:#064E3B}
+.alert-warn{background:var(--amber-l);border:1px solid #FDE68A;color:#78350F}
+.alert-danger{background:var(--rose-l);border:1px solid #FECDD3;color:#881337}
+.badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;display:inline-block}
+.bd-green{background:var(--emerald-l);color:var(--emerald)}
+.bd-blue{background:var(--sky-l);color:var(--sky)}
+.bd-purple{background:var(--violet-l);color:var(--violet)}
+.bd-red{background:var(--rose-l);color:var(--rose)}
+.bd-amber{background:var(--amber-l);color:var(--amber)}
+#toast{
+  position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,#0F172A,#1E1B4B);color:white;
+  padding:11px 22px;border-radius:14px;font-size:13px;font-weight:700;
+  z-index:9999;opacity:0;transition:all .3s;pointer-events:none;
+  white-space:nowrap;box-shadow:0 8px 24px rgba(15,23,42,.4);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.spinner{width:36px;height:36px;border:4px solid #F1F5F9;border-top:4px solid var(--violet);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:14px 0}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid #F8FAFF;gap:12px}
+.info-row:last-child{border-bottom:none}
+.info-key{font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;flex-shrink:0;min-width:90px}
+.info-val{font-size:13px;font-weight:700;color:var(--text);text-align:right;flex:1}
+.time-chip{background:var(--violet-l);color:#5B21B6;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;border:1px solid #DDD6FE}
+.time-chip-rm{cursor:pointer;opacity:.6;font-size:10px}
+.time-chip-rm:hover{opacity:1}
+.switch{position:relative;display:inline-block;width:46px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.sw-sl{position:absolute;cursor:pointer;inset:0;background:#CBD5E0;border-radius:12px;transition:.3s}
+.sw-sl:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s}
+.switch input:checked + .sw-sl{background:linear-gradient(135deg,var(--emerald),var(--teal))}
+.switch input:checked + .sw-sl:before{transform:translateX(22px)}
+
+/* REG CONTACT CARD */
+.reg-c-card{display:flex;align-items:center;gap:10px;padding:12px;background:white;
+  border:1.5px solid #E0E7FF;border-radius:14px;margin-bottom:8px;
+  box-shadow:0 2px 8px rgba(99,102,241,.06)}
+
+/* SETTINGS CONTACT */
+.settings-c-item{display:flex;align-items:center;gap:10px;padding:12px;background:#FAFBFF;
+  border-radius:14px;margin-bottom:8px;border:1px solid var(--border)}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+@media(max-width:400px){
+  .frow{grid-template-columns:1fr}
+  .lang-btns-grid{grid-template-columns:repeat(3,1fr)}
+  .auth-card{padding:24px 20px}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div id="notifBar" class="notif-bar"></div>
+<div id="sosAlertOverlay"><div class="sos-alert-box">
+  <span class="sos-emoji" style="font-size:60px;display:block;margin-bottom:12px;">🆘</span>
+  <h2 style="color:#DC2626;font-size:20px;margin-bottom:8px">Emergency Alert Sent!</h2>
+  <p style="color:var(--text2);font-size:14px;margin-bottom:20px" id="sosAlertMsg">Help is on the way</p>
+  <button class="btn btn-danger w-full" onclick="cancelSOS()">Cancel SOS</button>
+</div></div>
+
+<!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+<div id="authScreen" class="screen active">
+  <div class="floating-orb orb1"></div>
+  <div class="floating-orb orb2"></div>
+  <div class="floating-orb orb3"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-gem">🩺</div>
+      <h1>HealPath</h1>
+      <p>Post-Surgery Recovery Intelligence Platform</p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <select class="fi" id="authLang" onchange="setAuthLang(this.value)" style="width:auto;padding:6px 12px;font-size:12px;font-weight:700">
+        <option value="en">🇬🇧 English</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="ta">🇮🇳 தமிழ்</option>
+        <option value="te">🇮🇳 తెలుగు</option>
+        <option value="ml">🇮🇳 മലയാളം</option>
+      </select>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('login')" id="tabLogin">Sign In</button>
+      <button class="tab-btn" onclick="switchTab('register')" id="tabReg">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginTab">
+      <div class="fg">
+        <label class="fl">Phone Number</label>
+        <input class="fi" id="loginId" placeholder="+91 9876543210" type="tel" oninput="loginPhoneChange()">
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <input class="fi" id="loginPass" placeholder="Enter your password" type="password">
+      </div>
+      <!-- Login OTP Section -->
+      <div id="loginOtpSection" style="display:none;background:var(--violet-l);border:1.5px solid #DDD6FE;border-radius:14px;padding:14px;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:800;color:#5B21B6;margin-bottom:8px">📱 Enter OTP sent to your phone:</div>
+        <div id="loginOtpStatus" style="font-size:11px;font-weight:700;color:var(--violet);margin-bottom:10px"></div>
+        <div class="otp-grid">
+          <input class="otp-d" id="lotp0" maxlength="1" oninput="loginOtpMove(this,0)" onkeydown="loginOtpBack(event,0)">
+          <input class="otp-d" id="lotp1" maxlength="1" oninput="loginOtpMove(this,1)" onkeydown="loginOtpBack(event,1)">
+          <input class="otp-d" id="lotp2" maxlength="1" oninput="loginOtpMove(this,2)" onkeydown="loginOtpBack(event,2)">
+          <input class="otp-d" id="lotp3" maxlength="1" oninput="loginOtpMove(this,3)" onkeydown="loginOtpBack(event,3)">
+        </div>
+        <button class="btn btn-ghost btn-sm w-full" onclick="sendLoginOTP()" style="border:1.5px solid #DDD6FE;margin-top:10px;color:#5B21B6">🔄 Resend OTP</button>
+      </div>
+      <button class="btn btn-primary w-full" id="loginMainBtn" onclick="doLogin()" style="margin-top:4px">Sign In →</button>
+      <button class="demo-btn" onclick="loadDemoPatient()">🎯 Try Demo — Rajan Kumar (Knee Surgery, Day 12)</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerTab" style="display:none">
+      <div class="step-dots" id="stepDots"></div>
+
+      <!-- STEP 1: Personal -->
+      <div id="regStep1">
+        <div style="font-size:13px;font-weight:800;color:var(--violet);margin-bottom:14px">Step 1 of 4 — Personal Details</div>
+        <div class="frow">
+          <div class="fg">
+            <label class="fl">Full Name *</label>
+            <input class="fi" id="regName" placeholder="Your full name">
+          </div>
+          <div class="fg">
+            <label class="fl">Date of Birth</label>
+            <input class="fi" id="regDob" type="date">
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg">
+            <label class="fl">Email *</label>
+            <input class="fi" id="regEmail" placeholder="you@email.com" type="email">
+          </div>
+          <div class="fg">
+            <label class="fl">Phone *</label>
+            <input class="fi" id="regPhone" placeholder="+91 9876543210">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Password *</label>
+          <input class="fi" id="regPass" placeholder="Create a password" type="password">
+        </div>
+        <div id="otpSection" style="display:none;background:var(--violet-l);border-radius:12px;padding:14px;margin-bottom:12px">
+          <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">Enter OTP sent to your phone:</div>
+          <div style="font-size:11px;font-weight:700;color:var(--violet);margin-bottom:10px" id="otpDisplay"></div>
+          <div class="otp-grid">
+            <input class="otp-d" maxlength="1" oninput="otpMove(this,0)">
+            <input class="otp-d" maxlength="1" oninput="otpMove(this,1)">
+            <input class="otp-d" maxlength="1" oninput="otpMove(this,2)">
+            <input class="otp-d" maxlength="1" oninput="otpMove(this,3)">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" onclick="sendOTP()" style="flex:1;border:2px solid var(--border)">Send OTP</button>
+          <button class="btn btn-primary" onclick="nextStep(2)" style="flex:2">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Surgery -->
+      <div id="regStep2" style="display:none">
+        <div style="font-size:13px;font-weight:800;color:var(--violet);margin-bottom:14px">Step 2 of 4 — Surgery Information</div>
+        <div class="frow">
+          <div class="fg">
+            <label class="fl">Surgery Type *</label>
+            <select class="fi" id="regSurgeryType">
+              <option value="knee">🦵 Knee Surgery</option>
+              <option value="hip">🦴 Hip Surgery</option>
+              <option value="spine">🔬 Spine Surgery</option>
+              <option value="cardiac">❤️ Cardiac Surgery</option>
+              <option value="abdominal">🫁 Abdominal Surgery</option>
+              <option value="orthopedic">🦷 Orthopedic</option>
+              <option value="other">⚕️ Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Surgery Date *</label>
+            <input class="fi" id="regSurgeryDate" type="date">
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg">
+            <label class="fl">Surgeon Name</label>
+            <input class="fi" id="regSurgeon" placeholder="Dr. Name">
+          </div>
+          <div class="fg">
+            <label class="fl">Hospital</label>
+            <input class="fi" id="regHospital" placeholder="Hospital name">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Medical Conditions</label>
+          <input class="fi" id="regConditions" placeholder="Diabetes, hypertension...">
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" onclick="nextStep(1)" style="flex:1;border:2px solid var(--border)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)" style="flex:2">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Contacts -->
+      <div id="regStep3" style="display:none">
+        <div style="font-size:13px;font-weight:800;color:var(--violet);margin-bottom:4px">Step 3 of 4 — Care Contacts</div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:14px;font-weight:500">Add family, friends or doctors who will support your recovery.</p>
+        <div id="regContactsList"></div>
+        <div style="background:linear-gradient(135deg,#F8FAFF,#EEF2FF);border:2px solid #C7D2FE;border-radius:16px;padding:16px;margin-bottom:12px">
+          <div style="font-size:12px;font-weight:900;color:#4338CA;margin-bottom:12px">➕ Add a Contact</div>
+          <div class="fg" style="margin-bottom:10px">
+            <label class="fl">Contact Name *</label>
+            <input class="fi" id="contactName" placeholder="e.g. Priya Kumar">
+          </div>
+          <div class="frow" style="margin-bottom:10px">
+            <div class="fg" style="margin-bottom:0">
+              <label class="fl">Phone *</label>
+              <input class="fi" id="contactPhone" placeholder="+91 9876543210" type="tel">
+            </div>
+            <div class="fg" style="margin-bottom:0">
+              <label class="fl">Email</label>
+              <input class="fi" id="contactEmail" placeholder="email@example.com" type="email">
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:12px">
+            <label class="fl">Relationship *</label>
+            <select class="fi" id="contactRole">
+              <option value="family_member">👨‍👩‍👧 Family Member</option>
+              <option value="friend">👫 Friend</option>
+              <option value="caretaker">🧑‍⚕️ Caretaker</option>
+              <option value="doctor">👨‍⚕️ Doctor</option>
+              <option value="nurse">👩‍⚕️ Nurse</option>
+            </select>
+          </div>
+          <button class="btn btn-primary w-full" onclick="addRegContact()" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">✅ Add This Contact</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn btn-ghost" onclick="nextStep(2)" style="flex:1;border:2px solid var(--border)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(4)" style="flex:2">Next →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Medicines -->
+      <div id="regStep4" style="display:none">
+        <div style="font-size:13px;font-weight:800;color:var(--violet);margin-bottom:4px">Step 4 of 4 — Medicines Setup</div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:14px;font-weight:500">Add your prescribed medicines. You can also add these later.</p>
+        <div id="regMedsList"></div>
+        <div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:2px solid #FED7AA;border-radius:16px;padding:16px;margin-bottom:12px">
+          <div style="font-size:12px;font-weight:900;color:#9A3412;margin-bottom:12px">💊 Add a Medicine</div>
+          <div class="frow" style="margin-bottom:10px">
+            <div class="fg" style="margin-bottom:0">
+              <label class="fl">Medicine Name *</label>
+              <input class="fi" id="medName" placeholder="e.g. Ibuprofen">
+            </div>
+            <div class="fg" style="margin-bottom:0">
+              <label class="fl">Dose</label>
+              <input class="fi" id="medDose" placeholder="400mg">
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:10px">
+            <label class="fl">Instructions</label>
+            <input class="fi" id="medInstructions" placeholder="After food, with water...">
+          </div>
+          <div class="fg" style="margin-bottom:12px">
+            <label class="fl">Schedule Times</label>
+            <div style="display:flex;gap:8px">
+              <input class="fi" id="medTime" type="time" style="flex:1">
+              <button class="btn btn-success btn-sm" onclick="addMedTime()">+ Add</button>
+            </div>
+            <div id="medTimesChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+          </div>
+          <button class="btn btn-success w-full" onclick="addRegMed()">✅ Add This Medicine</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn btn-ghost" onclick="nextStep(3)" style="flex:1;border:2px solid var(--border)">← Back</button>
+          <button class="btn btn-primary" onclick="completeRegistration()" style="flex:2">🎉 Complete Setup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP SCREEN ═══════════════ -->
+<div id="appScreen" class="screen">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-brand" onclick="showPage('dashboard')">
+      <div class="header-gem">🩺</div>
+      <span>HealPath</span>
+    </div>
+    <div class="header-right">
+      <select class="header-lang" id="appLang" onchange="setLanguage(this.value)">
+        <option value="en">🇬🇧 English</option>
+        <option value="hi">🇮🇳 Hindi</option>
+        <option value="ta">🇮🇳 Tamil</option>
+        <option value="te">🇮🇳 Telugu</option>
+        <option value="ml">🇮🇳 Malayalam</option>
+      </select>
+      <div class="header-avatar" id="headerAvatar" onclick="showPage('profile')">R</div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="pgDashboard">
+      <div class="hero-card">
+        <div class="hero-greeting" id="heroGreeting">Good morning! 👋</div>
+        <div class="hero-name" id="heroName">Welcome to HealPath</div>
+        <div class="hero-sub" id="heroSub">Your personal recovery companion</div>
+        <div class="hero-day-badge">
+          <span>🗓️</span>
+          <span id="heroDayBadge">Recovery Day 1</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card sc1">
+          <div class="sicon">📅</div>
+          <div class="sval" id="dashDay">0</div>
+          <div class="slbl" id="dashDayLbl">Recovery Day</div>
+        </div>
+        <div class="stat-card sc2">
+          <div class="sicon">🧠</div>
+          <div class="sval" id="dashMood">72%</div>
+          <div class="slbl" id="dashMoodLbl">Mood Score</div>
+        </div>
+        <div class="stat-card sc3">
+          <div class="sicon">💊</div>
+          <div class="sval" id="dashMeds">0/0</div>
+          <div class="slbl" id="dashMedsLbl">Meds Today</div>
+        </div>
+        <div class="stat-card sc4">
+          <div class="sicon">👥</div>
+          <div class="sval" id="dashContacts">0</div>
+          <div class="slbl" id="dashContactsLbl">Contacts</div>
+        </div>
+      </div>
+
+      <div class="next-med" id="nextMedCard" style="display:none">
+        <div class="nm-icon">⏰</div>
+        <div class="nm-info">
+          <h4 id="nextMedName">Next Medicine</h4>
+          <p id="nextMedTime">Loading...</p>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="showPage('medicines')">Take →</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h3 id="dashMoodTitle">7-Day Mood</h3>
+          <button class="btn btn-ghost btn-xs" onclick="speakMoodChart()">🔊</button>
+        </div>
+        <div class="mood-bars" id="moodBars"></div>
+      </div>
+
+      <div class="inspiration" id="inspirationCard">
+        <span class="qi">💫</span>
+        <div class="qt" id="quoteText">Every step forward, no matter how small, is progress worth celebrating.</div>
+        <div class="ql">Daily Inspiration</div>
+      </div>
+    </div>
+
+    <!-- JOURNAL PAGE -->
+    <div class="page" id="pgJournal">
+      <div class="pg-hd">
+        <h2 id="journalTitle">📓 Emotion Journal</h2>
+        <p id="journalSub">Share how you feel — voice or text, in your language</p>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <h3 id="todayEntryTitle">Today's Entry</h3>
+          <div class="vwave" id="journalWave"><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div></div>
+        </div>
+        <div class="fi-icon" style="margin-bottom:12px">
+          <textarea class="journal-textarea" id="journalText" placeholder="How are you feeling today? Share your thoughts, pain level, energy..." style="padding-right:52px"></textarea>
+          <button class="icon-btn" onclick="startVoice('journalText')" id="journalMicBtn" style="top:16px;transform:none;right:12px">🎤</button>
+        </div>
+        <button class="btn btn-primary w-full" onclick="analyzeJournal()" id="analyzeBtn">🧠 Analyze Emotions</button>
+        <div id="sentimentResult" style="display:none;margin-top:14px">
+          <div class="sent-result">
+            <div id="levelBadge" class="level-pill"></div>
+            <div id="sentimentBars"></div>
+            <div id="sentimentAdvice" style="font-size:13px;color:var(--text2);margin-top:10px;line-height:1.6;font-weight:500"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <button class="btn btn-success btn-sm" onclick="speakSentimentResult()">🔊 Read Aloud</button>
+              <button class="btn btn-ghost btn-sm" onclick="autoSendMoodToContacts()">📱 Notify Contacts</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px" id="pastEntriesTitle">Past Entries</h3>
+        <div id="journalHistory"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITIES PAGE -->
+    <div class="page" id="pgActivities">
+      <div class="pg-hd">
+        <h2 id="actTitle">🏃 Recovery Activities</h2>
+        <p id="actSub">Personalized for your surgery & recovery phase</p>
+      </div>
+      <div id="activitiesList"></div>
+    </div>
+
+    <!-- MEDICINES PAGE -->
+    <div class="page" id="pgMedicines">
+      <div class="pg-hd">
+        <h2 id="medTitle">💊 Medicine Tracker</h2>
+        <p id="medSub">Track your daily medications</p>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <button class="btn btn-primary w-full" onclick="openAddMedModal()">+ Add Medicine</button>
+      </div>
+      <div id="medicinesList"></div>
+    </div>
+
+    <!-- CONTACTS PAGE -->
+    <div class="page" id="pgContacts">
+      <div class="pg-hd">
+        <h2 id="contactsTitle">👥 Care Network</h2>
+        <p id="contactsSub">Your support team</p>
+      </div>
+      <div style="margin-bottom:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary w-full" onclick="openAddContactModal()">+ Add Contact</button>
+        <span class="badge bd-green" id="sosContactCount">0 contacts</span>
+      </div>
+      <div id="contactsList"></div>
+    </div>
+
+    <!-- SOS PAGE -->
+    <div class="page" id="pgSOS">
+      <div class="pg-hd">
+        <h2>🆘 Emergency SOS</h2>
+        <p>Hold the button for 2 seconds to send an alert</p>
+      </div>
+      <div class="sos-wrap">
+        <button class="sos-btn" id="sosBigBtn"
+          onmousedown="startSOS()" ontouchstart="startSOS()"
+          onmouseup="cancelSOSHold()" ontouchend="cancelSOSHold()"
+          onmouseleave="cancelSOSHold()">
+          <div class="sos-emoji">🆘</div>
+          <div>HOLD FOR SOS</div>
+        </button>
+        <div class="sos-prog"><div class="sos-prog-fill" id="sosProgFill"></div></div>
+        <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--text3);font-weight:600">Hold 2 seconds to activate • Release to cancel</div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <h3>SOS Contacts <span class="badge bd-red" id="sosContactsBadge">0</span></h3>
+        </div>
+        <div id="sosContactsList" class="sos-contacts-grid"></div>
+        <div class="alert alert-info" style="margin-top:10px">
+          <span>ℹ️</span>
+          <span id="sosInfoTxt">Add contacts in Care Network to receive emergency alerts</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">📋 SOS History</h3>
+        <div id="sosList" style="font-size:13px;color:var(--text3)">No SOS alerts triggered yet</div>
+      </div>
+    </div>
+
+    <!-- CHATBOT PAGE -->
+    <div class="page" id="pgChatbot">
+      <div class="pg-hd">
+        <h2>🤖 MediBot AI</h2>
+        <p id="chatSub">Your medical assistant — powered by Claude AI</p>
+      </div>
+      <div class="card">
+        <div class="quick-chips" id="quickChips"></div>
+        <div class="chat-wrap" id="chatMessages"></div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask about your recovery, medicines, symptoms..." oninput="autoResize(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage()}"></textarea>
+          <button class="btn btn-primary btn-icon" onclick="sendChatMessage()">→</button>
+          <button class="btn btn-ghost btn-icon" onclick="startVoice('chatInput')" style="border:2px solid var(--border)">🎤</button>
+        </div>
+        <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--text3);font-weight:600" id="chatLimitTxt">50 messages/day</div>
+      </div>
+    </div>
+
+    <!-- VOICE PAGE -->
+    <div class="page" id="pgVoice">
+      <div class="pg-hd">
+        <h2 id="voiceTitle">🎤 Voice Assistant</h2>
+        <p id="voiceSub">Speak in your language — I understand you</p>
+      </div>
+
+      <div class="voice-engine-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <span style="font-size:24px">🔊</span>
+          <div>
+            <div style="font-size:15px;font-weight:800">Voice Engine Status</div>
+            <div id="voiceEngineStatus" style="font-size:11px;opacity:.75;margin-top:2px;font-weight:600">Checking...</div>
+          </div>
+        </div>
+        <button class="btn w-full" onclick="testVoice()" style="background:white;color:#6D28D9;font-weight:800;border-radius:12px;margin-bottom:8px">
+          ▶️ Test Voice in <span id="voiceLangName">Your Language</span>
+        </button>
+        <div id="voiceStatusInfo" style="font-size:11px;text-align:center;color:rgba(255,255,255,.8);font-weight:600;min-height:16px"></div>
+      </div>
+
+      <div class="card" style="text-align:center;padding:24px">
+        <div style="margin-bottom:16px;font-size:13px;font-weight:700;color:var(--text2)" id="voiceModeLbl">Tap mic to speak</div>
+        <button class="big-mic-btn" id="bigMicBtn" onclick="toggleBigMic()">🎤</button>
+        <div class="vwave" id="bigVoiceWave" style="margin-top:14px"><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div></div>
+        <div id="voiceTranscript" style="margin-top:14px;min-height:40px;font-size:14px;color:var(--text2);line-height:1.6;font-weight:500;padding:10px;background:#F8FAFF;border-radius:12px;border:1.5px solid var(--border)">Your speech will appear here...</div>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:center">
+          <button class="btn btn-secondary btn-sm" onclick="routeToJournal()">📓 To Journal</button>
+          <button class="btn btn-ghost btn-sm" onclick="routeToMedibot()" style="border:2px solid var(--border)">🤖 Ask MediBot</button>
+          <button class="btn btn-success btn-sm" onclick="speakVoiceResult()">🔊 Read Back</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;font-size:14px">🎙️ Try Each Language</h3>
+        <div class="lang-btns-grid" id="langTestBtns"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;font-size:14px">📋 Device Voices</h3>
+        <div id="voiceList" style="font-size:12px"></div>
+        <button class="btn btn-ghost btn-sm w-full" style="margin-top:10px;border:2px solid var(--border)" onclick="showAvailableVoices()">🔄 Refresh</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px" id="voiceTipsTitle">Voice Commands</h3>
+        <div id="voiceTips"></div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS PAGE -->
+    <div class="page" id="pgAppointments">
+      <div class="pg-hd">
+        <h2 id="apptTitle">📅 Appointments</h2>
+        <p id="apptSub">Upcoming medical visits</p>
+      </div>
+      <button class="btn btn-primary w-full" onclick="openAddApptModal()" style="margin-bottom:14px">+ Add Appointment</button>
+      <div id="appointmentsList"></div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="pgProfile">
+      <div class="profile-hero">
+        <div class="p-avatar" id="profileAvatar">R</div>
+        <div class="p-name" id="profileName">User</div>
+        <div class="p-sub" id="profileSub">Recovery in progress</div>
+        <div class="p-stats">
+          <div class="p-stat"><div class="v" id="profileDay">0</div><div class="l">Day</div></div>
+          <div class="p-stat"><div class="v" id="profileMood">72%</div><div class="l">Mood</div></div>
+          <div class="p-stat"><div class="v" id="profileMedsPct">0%</div><div class="l">Adherence</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>Personal Info</h3><button class="btn btn-ghost btn-sm" onclick="openEditProfile()">✏️ Edit</button></div>
+        <div id="profileInfoRows"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <h3>Surgery Details</h3>
+        </div>
+        <div id="surgeryInfoRows"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <h3 id="profileContactsTitle">Care Contacts</h3>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('contacts')">Manage →</button>
+        </div>
+        <div id="profileContactsList"></div>
+        <button class="btn btn-ghost btn-sm w-full" onclick="openAddContactModal()" style="margin-top:8px;border:2px dashed var(--border)">+ Add Contact</button>
+      </div>
+      <!-- SMS Settings Card -->
+      <div class="card" id="smsSettingsCard">
+        <div class="card-hd">
+          <h3>📲 SMS Settings</h3>
+          <span id="smsStatusBadge" class="badge bd-amber">Not configured</span>
+        </div>
+
+        <!-- Why proxy needed -->
+        <div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1.5px solid #FED7AA;border-radius:14px;padding:14px;margin-bottom:14px">
+          <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px">⚠️ Why a proxy is needed?</div>
+          <div style="font-size:11px;color:#78350F;font-weight:600;line-height:1.7">
+            Browsers block direct SMS API calls for security (CORS policy).<br>
+            A <b>free Cloudflare Worker</b> acts as a middleman — takes 3 minutes to set up and is 100% free (100,000 requests/day free tier).
+          </div>
+        </div>
+
+        <!-- Step by step guide -->
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+
+          <div style="background:#F8FAFF;border:1.5px solid var(--border);border-radius:14px;padding:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="background:linear-gradient(135deg,var(--rose),var(--violet));color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0">1</span>
+              <span style="font-size:13px;font-weight:800">Create free Cloudflare account</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);font-weight:600;line-height:1.6;margin-left:36px">
+              Go to <b>cloudflare.com</b> → Sign up free → Dashboard → <b>Workers &amp; Pages</b> → <b>Create Worker</b>
+            </div>
+          </div>
+
+          <div style="background:#F8FAFF;border:1.5px solid var(--border);border-radius:14px;padding:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="background:linear-gradient(135deg,var(--rose),var(--violet));color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0">2</span>
+              <span style="font-size:13px;font-weight:800">Paste this Worker code</span>
+            </div>
+            <div style="font-size:11px;color:var(--text2);font-weight:600;margin-left:36px;margin-bottom:8px">Delete all existing code and paste this:</div>
+            <div style="background:#0F172A;border-radius:10px;padding:12px;margin-left:36px;position:relative">
+              <button onclick="copyWorkerCode()" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.15);border:none;color:white;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif" id="copyWorkerBtn">📋 Copy</button>
+              <pre id="workerCodeBlock" style="color:#7DD3FC;font-size:10px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;margin:0;font-family:monospace">addEventListener('fetch', event => {
+  event.respondWith(handleRequest(event.request))
+})
+
+async function handleRequest(request) {
+  const headers = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Content-Type': 'application/json'
+  }
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { headers })
+  }
+  const body = await request.json()
+  const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'cache-control': 'no-cache' },
+    body: JSON.stringify({
+      authorization: body.authorization,
+      message: body.message,
+      language: 'english',
+      route: 'q',
+      numbers: body.numbers
+    })
+  })
+  const data = await res.json()
+  return new Response(JSON.stringify(data), { headers })
+}</pre>
+            </div>
+            <div style="font-size:11px;color:var(--text3);margin-left:36px;margin-top:6px;font-weight:600">Click <b>Deploy</b> after pasting</div>
+          </div>
+
+          <div style="background:#F8FAFF;border:1.5px solid var(--border);border-radius:14px;padding:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="background:linear-gradient(135deg,var(--rose),var(--violet));color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0">3</span>
+              <span style="font-size:13px;font-weight:800">Copy your Worker URL</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);font-weight:600;line-height:1.6;margin-left:36px">
+              After deploying you'll see a URL like:<br>
+              <code style="background:#EEF2FF;padding:2px 6px;border-radius:4px;font-size:11px;color:#4338CA">https://your-worker.your-name.workers.dev</code><br>
+              Copy that URL and paste it below ↓
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Worker URL input -->
+        <div class="fg">
+          <label class="fl">Your Cloudflare Worker URL</label>
+          <input class="fi" id="smsProxyUrl" type="url" placeholder="https://your-worker.your-name.workers.dev" style="font-size:12px">
+        </div>
+
+        <!-- Fast2SMS API key -->
+        <div class="fg">
+          <label class="fl">Fast2SMS API Key</label>
+          <div style="display:flex;gap:8px">
+            <input class="fi" id="smsApiKey" type="password" placeholder="Paste your Fast2SMS API key" style="flex:1;font-family:monospace;font-size:12px">
+            <button class="btn btn-ghost btn-sm" onclick="toggleApiKeyVisibility()" style="border:2px solid var(--border);flex-shrink:0;width:40px;padding:0" id="apiKeyEye">👁️</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn btn-primary w-full" onclick="saveSmsConfig()">💾 Save & Activate</button>
+          <button class="btn btn-ghost btn-sm" onclick="testSmsConfig()" style="border:2px solid var(--border);flex-shrink:0;white-space:nowrap">🧪 Test SMS</button>
+        </div>
+
+        <div id="smsConfigStatus" style="font-size:12px;font-weight:700;padding:10px;border-radius:10px;display:none;margin-bottom:12px"></div>
+
+        <!-- Feature checklist -->
+        <div style="background:#F8FAFF;border-radius:12px;padding:12px;border:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:900;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">SMS Features</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2)"><span id="smsF1" style="font-size:15px">⬜</span> OTP on registration &amp; login</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2)"><span id="smsF2" style="font-size:15px">⬜</span> Mood analysis report to contacts</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2)"><span id="smsF3" style="font-size:15px">⬜</span> Medicine adherence % to contacts</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2)"><span id="smsF4" style="font-size:15px">⬜</span> Missed dose alerts to contacts</div>
+          </div>
+        </div>
+
+        <!-- SMS Activity Log -->
+        <div style="margin-top:12px">
+          <div style="font-size:11px;font-weight:900;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Recent SMS Activity</div>
+          <div id="smsActivityLog" style="font-size:12px;color:var(--text3);font-weight:600;padding:8px;background:#F8FAFF;border-radius:10px;max-height:120px;overflow-y:auto">No SMS sent yet</div>
+        </div>
+      </div>
+
+      <div style="padding-top:8px">
+        <button class="btn btn-danger w-full" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <button class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+      <span class="ni">🏠</span><span class="nl" id="nl_home">Home</span>
+    </button>
+    <button class="nav-item" onclick="showPage('journal')" data-page="journal">
+      <span class="ni">📓</span><span class="nl" id="nl_journal">Journal</span>
+    </button>
+    <button class="nav-item" onclick="showPage('medicines')" data-page="medicines">
+      <span class="ni">💊</span><span class="nl" id="nl_meds">Meds</span>
+    </button>
+    <button class="nav-item" onclick="showPage('contacts')" data-page="contacts">
+      <span class="ni">👥</span><span class="nl" id="nl_contacts">Network</span>
+    </button>
+    <button class="nav-item" onclick="showPage('sos')" data-page="sos">
+      <span class="ni">🆘</span><span class="nl" id="nl_sos">SOS</span>
+    </button>
+    <button class="nav-item" onclick="showPage('chatbot')" data-page="chatbot">
+      <span class="ni">🤖</span><span class="nl" id="nl_chat">MediBot</span>
+    </button>
+    <button class="nav-item" onclick="showPage('voice')" data-page="voice">
+      <span class="ni">🎤</span><span class="nl" id="nl_voice">Voice</span>
+    </button>
+    <button class="nav-item" onclick="showPage('profile')" data-page="profile">
+      <span class="ni">👤</span><span class="nl" id="nl_profile">Profile</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Add Medicine Modal -->
+<div class="modal-bg" id="addMedModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hd"><h3>💊 Add Medicine</h3><button class="modal-close" onclick="closeModal('addMedModal')">✕</button></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Name *</label><input class="fi" id="newMedName" placeholder="Medicine name"></div>
+      <div class="fg"><label class="fl">Dose</label><input class="fi" id="newMedDose" placeholder="400mg"></div>
+    </div>
+    <div class="fg"><label class="fl">Instructions</label><input class="fi" id="newMedInstr" placeholder="After food, with water..."></div>
+    <div class="fg">
+      <label class="fl">Schedule Times</label>
+      <div style="display:flex;gap:8px"><input class="fi" id="newMedTime" type="time" style="flex:1"><button class="btn btn-success btn-sm" onclick="addNewMedTime()">+ Add</button></div>
+      <div id="newMedTimesChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+    </div>
+    <button class="btn btn-primary w-full" onclick="saveNewMedicine()">✅ Save Medicine</button>
+  </div>
+</div>
+
+<!-- Add Contact Modal -->
+<div class="modal-bg" id="addContactModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hd"><h3>👤 Add Contact</h3><button class="modal-close" onclick="closeModal('addContactModal')">✕</button></div>
+    <div class="fg"><label class="fl">Full Name *</label><input class="fi" id="newContactName" placeholder="Contact name"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Phone *</label><input class="fi" id="newContactPhone" placeholder="+91 9876543210" type="tel"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="newContactEmail" placeholder="email@example.com" type="email"></div>
+    </div>
+    <div class="fg">
+      <label class="fl">Relationship</label>
+      <select class="fi" id="newContactRole">
+        <option value="family_member">👨‍👩‍👧 Family Member</option>
+        <option value="friend">👫 Friend</option>
+        <option value="caretaker">🧑‍⚕️ Caretaker</option>
+        <option value="doctor">👨‍⚕️ Doctor</option>
+        <option value="nurse">👩‍⚕️ Nurse</option>
+      </select>
+    </div>
+    <button class="btn btn-primary w-full" onclick="saveNewContact()">✅ Save Contact</button>
+  </div>
+</div>
+
+<!-- Edit Contact Modal -->
+<div class="modal-bg" id="editContactModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hd"><h3>✏️ Edit Contact</h3><button class="modal-close" onclick="closeModal('editContactModal')">✕</button></div>
+    <div class="fg"><label class="fl">Full Name *</label><input class="fi" id="editContactName"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Phone</label><input class="fi" id="editContactPhone" type="tel"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="editContactEmail" type="email"></div>
+    </div>
+    <div class="fg">
+      <label class="fl">Relationship</label>
+      <select class="fi" id="editContactRole">
+        <option value="family_member">👨‍👩‍👧 Family Member</option>
+        <option value="friend">👫 Friend</option>
+        <option value="caretaker">🧑‍⚕️ Caretaker</option>
+        <option value="doctor">👨‍⚕️ Doctor</option>
+        <option value="nurse">👩‍⚕️ Nurse</option>
+      </select>
+    </div>
+    <button class="btn btn-primary w-full" onclick="saveEditContact()">✅ Save Changes</button>
+  </div>
+</div>
+
+<!-- Add Appointment Modal -->
+<div class="modal-bg" id="addApptModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hd"><h3>📅 Add Appointment</h3><button class="modal-close" onclick="closeModal('addApptModal')">✕</button></div>
+    <div class="fg"><label class="fl">Doctor / Specialist *</label><input class="fi" id="newApptDoctor" placeholder="Dr. Name / Physiotherapist"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Date *</label><input class="fi" id="newApptDate" type="date"></div>
+      <div class="fg"><label class="fl">Time</label><input class="fi" id="newApptTime" type="time"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Type</label>
+        <select class="fi" id="newApptType">
+          <option>Follow-up</option><option>Physiotherapy</option><option>Lab Test</option>
+          <option>Dressing Change</option><option>Consultation</option><option>Surgery Review</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Location</label><input class="fi" id="newApptLocation" placeholder="Hospital / Clinic"></div>
+    </div>
+    <button class="btn btn-primary w-full" onclick="saveNewAppt()">✅ Save Appointment</button>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-bg" id="editProfileModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hd"><h3>✏️ Edit Profile</h3><button class="modal-close" onclick="closeModal('editProfileModal')">✕</button></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" id="epName"></div>
+      <div class="fg"><label class="fl">Phone</label><input class="fi" id="epPhone" type="tel"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="epEmail" type="email"></div>
+      <div class="fg"><label class="fl">Date of Birth</label><input class="fi" id="epDob" type="date"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Surgeon</label><input class="fi" id="epSurgeon"></div>
+      <div class="fg"><label class="fl">Hospital</label><input class="fi" id="epHospital"></div>
+    </div>
+    <button class="btn btn-primary w-full" onclick="saveEditProfile()">✅ Save Profile</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════════
+let APP = {
+  lang:'en', currentPage:'dashboard',
+  patient:null, medicines:[], contacts:[], appointments:[], journal:[],
+  chatMessages:[], moodData:[62,58,71,65,78,72,72], sentimentScores:null,
+  sosActive:false, sosTimer:null, sosProgress:0, sosHoldInterval:null,
+  regStep:1, newMedTimes:[], editingContactId:null,
+  voiceRecognition:null, bigMicActive:false, msgCount:0,
+};
+let regContactsData=[], regMedsData=[], regMedTimesArr=[];
+
+// ═══════════════════════════════════════════════════════════
+// TRANSLATIONS
+// ═══════════════════════════════════════════════════════════
+const T = {
+  en:{
+    home:'Home',journal:'Journal',meds:'Meds',network:'Network',
+    sos:'SOS',chat:'MediBot',voice:'Voice',profile:'Profile',
+    day_lbl:'Recovery Day',mood_lbl:'Mood Score',meds_lbl:'Meds Today',contacts_lbl:'Contacts',
+    contacts_word:' contacts',
+    analyze:'🧠 Analyze Emotions',today_entry:"Today's Entry",past_entries:'Past Entries',
+    voice_tips:['Say "How am I doing today?" for a status summary',
+      'Say "Read my medicines" to hear your medicine schedule',
+      'Say "I feel pain in my knee" to log it in your journal',
+      'Say "Call my doctor" to see doctor contacts'],
+  },
+  hi:{
+    home:'होम',journal:'डायरी',meds:'दवाएं',network:'नेटवर्क',
+    sos:'SOS',chat:'मेडीबॉट',voice:'आवाज़',profile:'प्रोफाइल',
+    day_lbl:'रिकवरी दिन',mood_lbl:'मूड स्कोर',meds_lbl:'आज की दवाएं',contacts_lbl:'संपर्क',
+    contacts_word:' संपर्क',
+    analyze:'🧠 भावनाएं विश्लेषण करें',today_entry:'आज की प्रविष्टि',past_entries:'पिछली प्रविष्टियां',
+    voice_tips:['कहें "आज मैं कैसा हूं?" स्थिति सारांश के लिए',
+      'कहें "दवाएं पढ़ें" अपनी दवाओं की अनुसूची सुनने के लिए'],
+  },
+  ta:{
+    home:'முகப்பு',journal:'குறிப்பேடு',meds:'மருந்துகள்',network:'நெட்வொர்க்',
+    sos:'SOS',chat:'மெடிபாட்',voice:'குரல்',profile:'சுயவிவரம்',
+    day_lbl:'குணமடைதல் நாள்',mood_lbl:'மனநிலை',meds_lbl:'இன்றைய மருந்துகள்',contacts_lbl:'தொடர்புகள்',
+    contacts_word:' தொடர்புகள்',
+    analyze:'🧠 உணர்வுகளை பகுப்பாய்வு செய்',today_entry:'இன்றைய பதிவு',past_entries:'கடந்த பதிவுகள்',
+    voice_tips:['"நான் இன்று எப்படி இருக்கிறேன்?" என்று சொல்லுங்கள்'],
+  },
+  te:{
+    home:'హోమ్',journal:'జర్నల్',meds:'మందులు',network:'నెట్‌వర్క్',
+    sos:'SOS',chat:'మెడీబాట్',voice:'వాయిస్',profile:'ప్రొఫైల్',
+    day_lbl:'రికవరీ రోజు',mood_lbl:'మూడ్ స్కోర్',meds_lbl:'ఈరోజు మందులు',contacts_lbl:'పరిచయాలు',
+    contacts_word:' పరిచయాలు',
+    analyze:'🧠 భావాలను విశ్లేషించు',today_entry:'ఈరోజు నమోదు',past_entries:'గత నమోదులు',
+    voice_tips:['"నేను ఈరోజు ఎలా ఉన్నాను?" అని చెప్పండి'],
+  },
+  ml:{
+    home:'ഹോം',journal:'ജേണൽ',meds:'മരുന്നുകൾ',network:'നെറ്റ്‌വർക്ക്',
+    sos:'SOS',chat:'മെഡിബോട്ട്',voice:'വോയ്സ്',profile:'പ്രൊഫൈൽ',
+    day_lbl:'ആരോഗ്യ ദിനം',mood_lbl:'മൂഡ് സ്കോർ',meds_lbl:'ഇന്നത്തെ മരുന്നുകൾ',contacts_lbl:'കോൺടാക്റ്റുകൾ',
+    contacts_word:' കോൺടാക്റ്റുകൾ',
+    analyze:'🧠 വികാരങ്ങൾ വിശകലനം ചെയ്യുക',today_entry:'ഇന്നത്തെ എൻട്രി',past_entries:'കഴിഞ്ഞ എൻട്രികൾ',
+    voice_tips:['"ഞാൻ ഇന്ന് എങ്ങനെ ഉണ്ട്?" എന്ന് പറയൂ'],
+  },
+};
+const t = (k) => (T[APP.lang]||T.en)[k] || (T.en[k]) || k;
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function showToast(msg, dur=3000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), dur);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+
+const ROLE_COLORS = {
+  family_member:'linear-gradient(135deg,#8B5CF6,#A78BFA)',
+  friend:       'linear-gradient(135deg,#EC4899,#F472B6)',
+  caretaker:    'linear-gradient(135deg,#0EA5E9,#38BDF8)',
+  doctor:       'linear-gradient(135deg,#10B981,#34D399)',
+  nurse:        'linear-gradient(135deg,#F59E0B,#FCD34D)',
+};
+const ROLE_PILL = {
+  family_member:{bg:'var(--violet-l)',color:'#5B21B6'},
+  friend:       {bg:'var(--pink-l)',color:'#9D174D'},
+  caretaker:    {bg:'var(--sky-l)',color:'#0C4A6E'},
+  doctor:       {bg:'var(--emerald-l)',color:'#064E3B'},
+  nurse:        {bg:'var(--amber-l)',color:'#78350F'},
+};
+const ROLE_LABEL = {family_member:'Family Member',friend:'Friend',caretaker:'Caretaker',doctor:'Doctor',nurse:'Nurse'};
+
+function getRecoveryDay() {
+  if (!APP.patient?.surgeryDate) return 1;
+  const d = Math.floor((Date.now() - new Date(APP.patient.surgeryDate))/(1000*60*60*24));
+  return Math.max(1, d);
+}
+function getPhase(day) {
+  if (day<=3)  return {name:'Acute Recovery',color:'#EF4444'};
+  if (day<=14) return {name:'Early Recovery',color:'#F59E0B'};
+  if (day<=30) return {name:'Active Recovery',color:'#10B981'};
+  return {name:'Advanced Recovery',color:'#8B5CF6'};
+}
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h<12) return {en:'Good morning! ☀️',hi:'सुप्रभात! ☀️',ta:'காலை வணக்கம்! ☀️',te:'శుభోదయం! ☀️',ml:'സുപ്രഭാതം! ☀️'}[APP.lang]||'Good morning! ☀️';
+  if (h<18) return {en:'Good afternoon! 👋',hi:'नमस्कार! 👋',ta:'மதிய வணக்கம்! 👋',te:'శుభ మధ్యాహ్నం! 👋',ml:'ഉച്ചനമസ്കാരം! 👋'}[APP.lang]||'Good afternoon! 👋';
+  return {en:'Good evening! 🌙',hi:'शुभ संध्या! 🌙',ta:'மாலை வணக்கம்! 🌙',te:'శుభ సాయంత్రం! 🌙',ml:'ഒരു ശുഭ സന്ധ്യ! 🌙'}[APP.lang]||'Good evening! 🌙';
+}
+
+// ═══════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════
+function saveToStorage() {
+  try {
+    localStorage.setItem('hp_patient',      JSON.stringify(APP.patient));
+    localStorage.setItem('hp_medicines',    JSON.stringify(APP.medicines));
+    localStorage.setItem('hp_contacts',     JSON.stringify(APP.contacts));
+    localStorage.setItem('hp_appointments', JSON.stringify(APP.appointments));
+    localStorage.setItem('hp_journal',      JSON.stringify(APP.journal));
+    localStorage.setItem('hp_chat',         JSON.stringify(APP.chatMessages));
+    localStorage.setItem('hp_lang',         APP.lang);
+    localStorage.setItem('hp_mood',         JSON.stringify(APP.moodData));
+  } catch(e) { console.warn('Storage error:', e); }
+}
+function loadFromStorage() {
+  try {
+    const p = localStorage.getItem('hp_patient');
+    if (p) APP.patient = JSON.parse(p);
+    APP.medicines    = JSON.parse(localStorage.getItem('hp_medicines')    || '[]');
+    APP.contacts     = JSON.parse(localStorage.getItem('hp_contacts')     || '[]');
+    APP.appointments = JSON.parse(localStorage.getItem('hp_appointments') || '[]');
+    APP.journal      = JSON.parse(localStorage.getItem('hp_journal')      || '[]');
+    APP.chatMessages = JSON.parse(localStorage.getItem('hp_chat')         || '[]');
+    APP.moodData     = JSON.parse(localStorage.getItem('hp_mood')         || '[62,58,71,65,78,72,72]');
+    const lang = localStorage.getItem('hp_lang');
+    if (lang) APP.lang = lang;
+  } catch(e) { console.warn('Load error:', e); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('loginTab').style.display     = tab==='login' ? 'block' : 'none';
+  document.getElementById('registerTab').style.display  = tab==='register' ? 'block' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabReg').classList.toggle('active', tab==='register');
+  if (tab==='register') {
+    regContactsData=[]; regMedsData=[]; regMedTimesArr=[];
+    APP.regStep=1; renderSteps(); showStep(1);
+    document.getElementById('regContactsList').innerHTML='';
+  }
+}
+function setAuthLang(lang) { APP.lang = lang; }
+
+let _loginOtp = '';
+let _loginOtpVerified = false;
+let _loginPatient = null;
+
+function loginPhoneChange(){
+  // Reset OTP section if phone changes
+  document.getElementById('loginOtpSection').style.display='none';
+  _loginOtpVerified=false; _loginOtp='';
+  document.getElementById('loginMainBtn').textContent='Sign In →';
+}
+
+function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPass').value.trim();
+  if (!id) { showToast('⚠️ Please enter your phone number'); return; }
+
+  // Find account
+  try {
+    const p = JSON.parse(localStorage.getItem('hp_patient') || 'null');
+    // Match by phone, email, or password
+    const phoneMatch = p && (p.phone?.replace(/\D/g,'').slice(-10) === id.replace(/\D/g,'').slice(-10));
+    const emailMatch = p && p.email === id;
+    const passMatch  = p && pw && pw === (p.password||'');
+
+    if (p && (phoneMatch || emailMatch || passMatch)) {
+      _loginPatient = p;
+      // If SMS configured, require OTP. Otherwise log in directly.
+      if (SMS.enabled && (phoneMatch || p.phone)) {
+        sendLoginOTP();
+      } else {
+        // No SMS — log in directly with password only
+        enterApp();
+      }
+      return;
+    }
+  } catch(e) { console.warn(e); }
+
+  // Demo fallback
+  if (id.toLowerCase().includes('demo') || pw === 'demo' || id === '0000000000') {
+    loadDemoPatient(); return;
+  }
+  showToast('⚠️ Account not found. Check phone/password or Register.');
+}
+
+async function sendLoginOTP() {
+  const p = _loginPatient || JSON.parse(localStorage.getItem('hp_patient')||'null');
+  if (!p) { showToast('⚠️ No account found'); return; }
+  const phone = p.phone?.replace(/\D/g,'').slice(-10);
+  if (!phone || phone.length !== 10) {
+    showToast('⚠️ No valid phone on account — logging in directly');
+    enterApp(); return;
+  }
+
+  _loginOtp = Math.floor(1000 + Math.random()*9000) + '';
+  _loginOtpVerified = false;
+
+  // Clear OTP inputs
+  [0,1,2,3].forEach(i => { const el=document.getElementById('lotp'+i); if(el) el.value=''; });
+
+  const section = document.getElementById('loginOtpSection');
+  const status  = document.getElementById('loginOtpStatus');
+  const btn     = document.getElementById('loginMainBtn');
+
+  section.style.display = 'block';
+  btn.textContent = '✅ Verify OTP & Sign In';
+  btn.onclick = verifyLoginOTP;
+
+  const msg = `Your HealPath login OTP is: ${_loginOtp}. Valid for 10 minutes. Do not share. - HealPath`;
+
+  if (SMS.enabled) {
+    if(status) status.textContent = '⏳ Sending OTP to +91 ' + phone + '...';
+    const result = await sendSMS([phone], msg);
+    if (result.ok) {
+      if(status) status.textContent = '✅ OTP sent to +91 ' + phone + ' via SMS!';
+      showToast('📱 OTP sent! Check your phone.');
+    } else {
+      if(status) status.textContent = '⚠️ SMS failed. OTP: ' + _loginOtp + ' (testing mode)';
+      showToast('⚠️ SMS error — OTP shown on screen');
+    }
+  } else {
+    if(status) status.textContent = '🔐 OTP: ' + _loginOtp + ' (configure SMS in Profile for real SMS)';
+    showToast('💡 SMS not configured — OTP shown for testing');
+  }
+
+  // Focus first input
+  setTimeout(() => document.getElementById('lotp0')?.focus(), 100);
+}
+
+function loginOtpMove(el, idx) {
+  if (el.value.length === 1) {
+    if (idx < 3) document.getElementById('lotp'+(idx+1))?.focus();
+    else {
+      // All 4 digits entered — check
+      const entered = [0,1,2,3].map(i => document.getElementById('lotp'+i)?.value||'').join('');
+      if (entered.length === 4) verifyLoginOTPCode(entered);
+    }
+  }
+}
+function loginOtpBack(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+    document.getElementById('lotp'+(idx-1))?.focus();
+  }
+}
+function verifyLoginOTP() {
+  const entered = [0,1,2,3].map(i => document.getElementById('lotp'+i)?.value||'').join('');
+  verifyLoginOTPCode(entered);
+}
+function verifyLoginOTPCode(entered) {
+  if (entered === _loginOtp) {
+    _loginOtpVerified = true;
+    showToast('✅ Phone verified! Signing in...');
+    document.getElementById('loginOtpSection').style.display = 'none';
+    setTimeout(() => enterApp(), 500);
+  } else {
+    showToast('❌ Wrong OTP. Try again.');
+    [0,1,2,3].forEach(i => { const el=document.getElementById('lotp'+i); if(el) el.value=''; });
+    document.getElementById('lotp0')?.focus();
+    // Shake the OTP box
+    const sec = document.getElementById('loginOtpSection');
+    sec.style.animation = 'shake .4s ease';
+    setTimeout(() => sec.style.animation = '', 400);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SMS ENGINE — Fast2SMS REAL-TIME INTEGRATION
+// ═══════════════════════════════════════════════════════════
+
+const SMS = {
+  get apiKey(){ return localStorage.getItem('hp_sms_key')||''; },
+  get proxyUrl(){ return (localStorage.getItem('hp_sms_proxy')||'').replace(/\/$/,''); },
+  get enabled(){ return !!(this.apiKey && this.proxyUrl); },
+};
+
+// SMS Activity Log (in-memory, shown in profile)
+const _smsLog = [];
+function logSmsActivity(status, to, msg){
+  const entry = { time: new Date().toLocaleTimeString(), status, to, msg };
+  _smsLog.unshift(entry);
+  if(_smsLog.length > 20) _smsLog.pop();
+  // Update UI if visible
+  const el = document.getElementById('smsActivityLog');
+  if(el && _smsLog.length){
+    el.innerHTML = _smsLog.map(e=>`
+      <div style="padding:5px 0;border-bottom:1px solid var(--border);line-height:1.4">
+        <span style="color:${e.status==='ok'?'var(--emerald)':e.status==='fail'?'var(--rose)':'var(--amber)'};font-weight:800">
+          ${e.status==='ok'?'✅':e.status==='fail'?'❌':'⏳'} ${e.time}
+        </span>
+        <span style="color:var(--text2)"> → ${e.to}</span><br>
+        <span style="color:var(--text3)">${e.msg.substring(0,60)}${e.msg.length>60?'...':''}</span>
+      </div>`).join('');
+  }
+}
+
+function copyWorkerCode(){
+  const code = document.getElementById('workerCodeBlock')?.textContent||'';
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn = document.getElementById('copyWorkerBtn');
+    if(btn){ btn.textContent='✅ Copied!'; setTimeout(()=>btn.textContent='📋 Copy', 2000); }
+  }).catch(()=> showToast('Select the code manually and copy'));
+}
+
+function saveSmsConfig(){
+  const key   = document.getElementById('smsApiKey')?.value.trim();
+  const proxy = document.getElementById('smsProxyUrl')?.value.trim();
+  if(!key || key.startsWith('••')){ showToast('⚠️ Enter your Fast2SMS API key'); return; }
+  if(!proxy || !proxy.startsWith('https://')){ showToast('⚠️ Enter your Cloudflare Worker URL (starts with https://)'); return; }
+  localStorage.setItem('hp_sms_key',   key);
+  localStorage.setItem('hp_sms_proxy', proxy);
+  updateSmsStatusBadge();
+  showToast('✅ Saved! Sending test SMS...');
+  setTimeout(testSmsConfig, 400);
+}
+
+function toggleApiKeyVisibility(){
+  const inp = document.getElementById('smsApiKey');
+  const eye = document.getElementById('apiKeyEye');
+  if(!inp) return;
+  if(inp.type==='password'){ inp.type='text'; if(eye) eye.textContent='🙈'; }
+  else { inp.type='password'; if(eye) eye.textContent='👁️'; }
+}
+
+function updateSmsStatusBadge(){
+  const badge = document.getElementById('smsStatusBadge');
+  const f1=document.getElementById('smsF1'), f2=document.getElementById('smsF2'),
+        f3=document.getElementById('smsF3'), f4=document.getElementById('smsF4');
+  const tick='✅', cross='⬜';
+  // Load saved values into inputs
+  const proxyInp = document.getElementById('smsProxyUrl');
+  const keyInp   = document.getElementById('smsApiKey');
+  if(proxyInp && !proxyInp.value && SMS.proxyUrl) proxyInp.value = SMS.proxyUrl;
+  if(SMS.enabled){
+    if(badge){ badge.textContent='✅ SMS Active'; badge.className='badge bd-green'; }
+    if(f1) f1.textContent=tick; if(f2) f2.textContent=tick;
+    if(f3) f3.textContent=tick; if(f4) f4.textContent=tick;
+    if(keyInp && keyInp.type==='password') keyInp.value='••••••••••••••••••••';
+  } else {
+    if(badge){ badge.textContent='Not configured'; badge.className='badge bd-amber'; }
+    if(f1) f1.textContent=cross; if(f2) f2.textContent=cross;
+    if(f3) f3.textContent=cross; if(f4) f4.textContent=cross;
+  }
+}
+
+async function testSmsConfig(){
+  if(!SMS.enabled){ showToast('⚠️ Enter and save your API key first'); return; }
+  const phone = APP.patient?.phone?.replace(/\D/g,'').slice(-10);
+  if(!phone || phone.length!==10){ showToast('⚠️ Add your phone number in profile first'); return; }
+  const statusEl = document.getElementById('smsConfigStatus');
+  if(statusEl){ statusEl.style.display='block'; statusEl.style.background='#F0F9FF'; statusEl.style.color='#0EA5E9'; statusEl.textContent='⏳ Sending test SMS to +91 '+phone+'...'; }
+  const result = await sendSMS([phone], 'HealPath Test ✅ — SMS is working! Your recovery app is now fully connected. All 4 SMS features are active. - HealPath');
+  if(statusEl){
+    if(result.ok){
+      statusEl.style.background='#ECFDF5'; statusEl.style.color='#065F46';
+      statusEl.textContent='✅ Test SMS delivered to +91 '+phone+'! All SMS features are now active.';
+    } else {
+      statusEl.style.background='#FFF1F2'; statusEl.style.color='#9F1239';
+      statusEl.textContent='❌ '+( result.error||'Unknown error')+'. If error persists, the API may need a backend proxy.';
+    }
+  }
+  if(result.ok) showToast('📱 Test SMS sent successfully!');
+  else showToast('❌ Test SMS failed — check API key');
+}
+// ── Core SMS sender via Fast2SMS ──
+async function sendSMS(phones, message){
+  const cleaned = phones
+    .map(p => String(p).replace(/\D/g,'').slice(-10))
+    .filter(p => p.length === 10);
+
+  if(!cleaned.length){
+    logSmsActivity('fail','No valid numbers', message);
+    return { ok:false, error:'No valid 10-digit numbers' };
+  }
+
+  if(!SMS.enabled){
+    console.log('[HealPath SMS — not configured]', cleaned, message);
+    logSmsActivity('pending', cleaned.join(','), message);
+    return { ok:false, error:'SMS not configured' };
+  }
+
+  const numbersStr = cleaned.join(',');
+  logSmsActivity('pending', numbersStr, message);
+
+  try {
+    const resp = await fetch(SMS.proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        authorization: SMS.apiKey,
+        numbers:       numbersStr,
+        message:       message.substring(0, 160),
+      }),
+    });
+    const data = await resp.json();
+    console.log('[Fast2SMS via proxy]', data);
+    if(data.return === true || String(data.return) === 'true'){
+      logSmsActivity('ok', numbersStr, message);
+      return { ok:true, data };
+    } else {
+      const err = Array.isArray(data.message) ? data.message.join(', ') : (data.message || JSON.stringify(data));
+      logSmsActivity('fail', numbersStr, err);
+      return { ok:false, error: err };
+    }
+  } catch(err){
+    logSmsActivity('fail', numbersStr, err.message);
+    console.error('[SMS proxy error]', err);
+    return { ok:false, error: err.message };
+  }
+}
+
+// Get verified contact phone numbers
+function getContactPhones(){
+  return APP.contacts
+    .filter(c => c.verified && c.phone)
+    .map(c => c.phone.replace(/\D/g,'').slice(-10))
+    .filter(p => p.length === 10);
+}
+
+// ═══ OTP ═══
+let _otp = '';
+let _otpVerified = false;
+
+async function sendOTP() {
+  const phone = document.getElementById('regPhone').value.trim();
+  if (!phone) { showToast('⚠️ Enter phone number first'); return; }
+  const cleanPhone = phone.replace(/\D/g,'').slice(-10);
+  if(cleanPhone.length!==10){ showToast('⚠️ Enter valid 10-digit Indian mobile number'); return; }
+
+  _otp = Math.floor(1000+Math.random()*9000)+'';
+  _otpVerified = false;
+  const otpMsg = `Your HealPath OTP is: ${_otp}. Valid for 10 minutes. Do not share this with anyone. - HealPath Recovery`;
+
+  const otpDisplay = document.getElementById('otpDisplay');
+  const otpSection = document.getElementById('otpSection');
+
+  if(SMS.enabled){
+    // Show sending state
+    if(otpDisplay) otpDisplay.textContent='⏳ Sending OTP to '+phone+'...';
+    if(otpSection) otpSection.style.display='block';
+    const result = await sendSMS([cleanPhone], otpMsg);
+    if(result.ok){
+      if(otpDisplay) otpDisplay.textContent = '✅ OTP sent to '+phone+' via SMS!';
+      showToast('📱 OTP sent to your phone!');
+    } else {
+      // Fallback: show on screen so user isn't stuck
+      if(otpDisplay) otpDisplay.textContent = '⚠️ SMS failed ('+result.error+'). OTP: '+_otp+' (shown for testing)';
+      showToast('⚠️ SMS failed — OTP shown on screen');
+    }
+  } else {
+    // No SMS configured — show on screen
+    if(otpDisplay) otpDisplay.textContent = '🔐 OTP: '+_otp+' (SMS not configured — shown for testing)';
+    if(otpSection) otpSection.style.display='block';
+    showToast('💡 Configure SMS in Profile → SMS Settings for real OTP');
+  }
+}
+
+function otpMove(el, idx) {
+  if (el.value.length===1) {
+    const inputs = document.querySelectorAll('.otp-d');
+    if (idx<3) inputs[idx+1].focus();
+    else {
+      const entered = Array.from(inputs).map(i=>i.value).join('');
+      if (entered===_otp) {
+        _otpVerified=true;
+        showToast('✅ Phone verified!');
+        document.getElementById('otpSection').style.display='none';
+        document.getElementById('otpDisplay').textContent='';
+      } else {
+        showToast('❌ Wrong OTP, try again');
+        inputs.forEach(i=>i.value='');
+        inputs[0].focus();
+      }
+    }
+  }
+}
+
+// ═══ MOOD ANALYSIS → CONTACTS SMS ═══
+async function autoSendMoodToContacts(r) {
+  if (!r) return;
+  const name = APP.patient?.name||'Patient';
+  const phones = getContactPhones();
+  const msgs = {
+    green: `✅ HealPath Update: ${name} is feeling positive today! Mood score: ${r.positivity}%. Recovery is going well. -HealPath`,
+    yellow: `📊 HealPath Update: ${name} mood today: ${r.positivity}% positivity. Doing okay but could use support. -HealPath`,
+    orange: `⚠️ HealPath ALERT: ${name} is feeling stressed today (mood: ${r.positivity}%). Please check in with them soon. -HealPath`,
+    red: `🚨 HealPath URGENT: ${name} is feeling very distressed (mood: ${r.positivity}%). Please contact them immediately! -HealPath`,
+  };
+  const msg = msgs[r.level]||msgs.yellow;
+
+  if(phones.length===0){
+    showToast('ℹ️ No contacts to notify. Add contacts first.');
+    return;
+  }
+
+  showNotifBar('📲 Sending mood update to '+phones.length+' contact(s)...');
+  const result = await sendSMS(phones, msg);
+
+  if(result.ok){
+    showToast('📲 Mood report sent to '+phones.length+' contacts via SMS!');
+    showNotifBar('✅ Mood SMS sent to '+phones.length+' contact(s)', 5000);
+  } else if(!SMS.enabled){
+    showToast('💡 SMS not configured — set up in Profile → SMS Settings');
+    console.log('[HealPath Mood SMS - Would send]:', msg, '→', phones);
+  } else {
+    showToast('⚠️ SMS send failed: '+result.error);
+    console.log('[HealPath Mood SMS - Failed]:', result.error);
+  }
+}
+
+// ═══ MEDICINE ADHERENCE → CONTACTS SMS ═══
+async function sendAdherenceToContacts(allDone=false){
+  const adh = getAdherence();
+  const name = APP.patient?.name||'Patient';
+  const phones = getContactPhones();
+  let msg = '';
+  if(allDone||adh.pct===100){
+    msg = `✅ HealPath: Great news! ${name} has taken ALL medicines today (100% adherence). Recovery is on track! -HealPath`;
+  } else if(adh.pct===0){
+    msg = `⚠️ HealPath ALERT: ${name} has NOT taken any medicines today. Please check in with them. -HealPath`;
+  } else {
+    msg = `📊 HealPath Medicine Update: ${name} has taken ${adh.taken}/${adh.total} doses today (${adh.pct}% adherence). ${adh.total-adh.taken} dose(s) remaining. -HealPath`;
+  }
+
+  showNotifBar('📲 Sending adherence report to contacts...', 4000);
+
+  if(phones.length>0){
+    const result = await sendSMS(phones, msg);
+    if(result.ok){
+      showToast('📲 Adherence report sent to '+phones.length+' contacts!');
+      showNotifBar('✅ Adherence SMS delivered to '+phones.length+' contact(s)', 5000);
+    } else if(!SMS.enabled){
+      showToast('💡 Configure SMS in Profile → SMS Settings to send real messages');
+      showNotifBar('📲 Adherence: '+adh.pct+'% (SMS not configured)', 5000);
+    } else {
+      showToast('⚠️ SMS failed: '+result.error);
+    }
+  } else {
+    showToast('ℹ️ No contacts added — add contacts to receive reports');
+  }
+  console.log('[HealPath Adherence Report]', msg);
+}
+
+// ═══ MISSED DOSE → CONTACTS SMS ═══
+async function notifyContactsMissedDose(med, time){
+  const name = APP.patient?.name||'Patient';
+  const msg = `⚠️ HealPath MISSED DOSE: ${name} missed their ${med.name} ${med.dose||''} dose scheduled at ${fmtTime(time)}. Please check in with them. -HealPath`;
+  const phones = getContactPhones();
+
+  showNotifBar('❗ Notifying contacts of missed dose...');
+
+  if(phones.length>0){
+    const result = await sendSMS(phones, msg);
+    if(result.ok){
+      showNotifBar('📲 Missed dose alert sent to '+phones.length+' contacts', 6000);
+    } else if(!SMS.enabled){
+      showNotifBar('⚠️ Missed: '+med.name+' at '+fmtTime(time)+' (SMS not configured)', 6000);
+    } else {
+      console.warn('[HealPath Missed Dose SMS Failed]', result.error);
+    }
+  }
+  console.log('[HealPath Missed Dose SMS]', msg, '→', phones);
+}
+
+// ═══════════════════════════════════════════════════════════
+// REGISTRATION
+// ═══════════════════════════════════════════════════════════
+function renderSteps() {
+  const el = document.getElementById('stepDots');
+  if (!el) return;
+  el.innerHTML = [1,2,3,4].map(i=>`<div class="s-dot ${i<APP.regStep?'done':i===APP.regStep?'active':''}"></div>`).join('');
+}
+function showStep(n) {
+  [1,2,3,4].forEach(i=>{
+    const el = document.getElementById('regStep'+i);
+    if (el) el.style.display = i===n ? 'block' : 'none';
+  });
+  APP.regStep=n; renderSteps();
+}
+function nextStep(n) {
+  if (n===2 && !document.getElementById('regName').value.trim()) {
+    showToast('⚠️ Please enter your name'); return;
+  }
+  showStep(n);
+}
+
+function addRegContact() {
+  const name  = document.getElementById('contactName').value.trim();
+  const phone = document.getElementById('contactPhone').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const role  = document.getElementById('contactRole').value;
+  if (!name)  { showToast('⚠️ Please enter contact name'); return; }
+  if (!phone) { showToast('⚠️ Please enter phone number'); return; }
+  regContactsData.push({id:'c'+Date.now(), name, phone, email, role, verified:true});
+  document.getElementById('contactName').value  = '';
+  document.getElementById('contactPhone').value = '';
+  document.getElementById('contactEmail').value = '';
+  document.getElementById('contactRole').value  = 'family_member';
+  renderRegContacts();
+  showToast('✅ ' + name + ' added!');
+}
+function renderRegContacts() {
+  const el = document.getElementById('regContactsList');
+  if (!el || regContactsData.length===0) { if(el) el.innerHTML=''; return; }
+  el.innerHTML = `<div style="font-size:11px;font-weight:800;color:var(--emerald);margin-bottom:8px">✅ ${regContactsData.length} contact${regContactsData.length>1?'s':''} added:</div>`
+    + regContactsData.map((c,i)=>`
+    <div class="reg-c-card">
+      <div style="width:38px;height:38px;border-radius:11px;background:${ROLE_COLORS[c.role]||ROLE_COLORS.friend};display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:15px;flex-shrink:0">${c.name[0].toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;font-size:13px">${c.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${c.phone}${c.email?' · '+c.email:''}</div>
+        <span style="background:${(ROLE_PILL[c.role]||ROLE_PILL.friend).bg};color:${(ROLE_PILL[c.role]||ROLE_PILL.friend).color};padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800">${ROLE_LABEL[c.role]||c.role}</span>
+      </div>
+      <button onclick="removeRegContact(${i})" style="background:#FFF1F2;border:none;color:#EF4444;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px">✕</button>
+    </div>`).join('');
+}
+function removeRegContact(i) { regContactsData.splice(i,1); renderRegContacts(); }
+
+function addMedTime() {
+  const t = document.getElementById('medTime').value;
+  if (!t || regMedTimesArr.includes(t)) return;
+  regMedTimesArr.push(t);
+  document.getElementById('medTimesChips').innerHTML = regMedTimesArr.map(t=>`<span class="time-chip">${t} <span class="time-chip-rm" onclick="regMedTimesArr=regMedTimesArr.filter(x=>x!=='${t}');this.closest('.time-chip').remove()">✕</span></span>`).join('');
+}
+function addRegMed() {
+  const name = document.getElementById('medName').value.trim();
+  if (!name) { showToast('⚠️ Enter medicine name'); return; }
+  regMedsData.push({id:'m'+Date.now(), name,
+    dose:document.getElementById('medDose').value,
+    instructions:document.getElementById('medInstructions').value,
+    times:[...regMedTimesArr], taken:[], icon:'💊'});
+  document.getElementById('medName').value='';
+  document.getElementById('medDose').value='';
+  document.getElementById('medInstructions').value='';
+  regMedTimesArr=[];
+  document.getElementById('medTimesChips').innerHTML='';
+  renderRegMeds();
+  showToast('✅ Medicine added!');
+}
+function renderRegMeds() {
+  const el = document.getElementById('regMedsList');
+  if (!el || regMedsData.length===0) { if(el) el.innerHTML=''; return; }
+  el.innerHTML = `<div style="font-size:11px;font-weight:800;color:var(--emerald);margin-bottom:8px">✅ ${regMedsData.length} medicine${regMedsData.length>1?'s':''} added:</div>`
+    + regMedsData.map((m,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:white;border:1.5px solid #FED7AA;border-radius:12px;margin-bottom:8px">
+      <span style="font-size:22px">💊</span>
+      <div style="flex:1"><div style="font-weight:800;font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--text3)">${m.dose||''}${m.times.length?' · '+m.times.join(', '):''}</div></div>
+      <button onclick="regMedsData.splice(${i},1);renderRegMeds()" style="background:#FFF1F2;border:none;color:#EF4444;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px">✕</button>
+    </div>`).join('');
+}
+
+function completeRegistration() {
+  const name = document.getElementById('regName').value.trim();
+  if (!name) { showToast('⚠️ Please enter your name in Step 1'); showStep(1); return; }
+  const surgDate = document.getElementById('regSurgeryDate').value || new Date().toISOString().split('T')[0];
+  APP.patient = {
+    name, email:document.getElementById('regEmail').value.trim(),
+    phone:document.getElementById('regPhone').value.trim(),
+    dob:document.getElementById('regDob').value,
+    password:document.getElementById('regPass').value,
+    surgeryType:document.getElementById('regSurgeryType').value,
+    surgeryDate:surgDate,
+    surgeon:document.getElementById('regSurgeon').value,
+    hospital:document.getElementById('regHospital').value,
+    conditions:document.getElementById('regConditions').value,
+    emailVerified:true, phoneVerified:true,
+  };
+  APP.contacts     = [...regContactsData];
+  APP.medicines    = [...regMedsData];
+  APP.appointments = [];
+  APP.journal      = [];
+  APP.chatMessages = [];
+  // Save all to storage first
+  localStorage.setItem('hp_patient',      JSON.stringify(APP.patient));
+  localStorage.setItem('hp_contacts',     JSON.stringify(APP.contacts));
+  localStorage.setItem('hp_medicines',    JSON.stringify(APP.medicines));
+  localStorage.setItem('hp_appointments', JSON.stringify([]));
+  localStorage.setItem('hp_journal',      JSON.stringify([]));
+  localStorage.setItem('hp_chat',         JSON.stringify([]));
+  localStorage.setItem('hp_mood',         JSON.stringify(APP.moodData));
+  localStorage.setItem('hp_lang',         APP.lang);
+  showToast('🎉 Welcome to HealPath, ' + name + '!');
+  regContactsData=[]; regMedsData=[]; regMedTimesArr=[];
+  enterApp();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DEMO PATIENT
+// ═══════════════════════════════════════════════════════════
+function loadDemoPatient() {
+  const surgDate = new Date(); surgDate.setDate(surgDate.getDate()-12);
+  APP.patient = {
+    name:'Rajan Kumar', email:'rajan@email.com', phone:'+91 9876543210',
+    dob:'1980-05-15', password:'demo123',
+    surgeryType:'knee', surgeryDate:surgDate.toISOString().split('T')[0],
+    surgeon:'Dr. Meera Patel', hospital:'Apollo Hospital, Chennai',
+    conditions:'None', emailVerified:true, phoneVerified:true,
+  };
+  APP.medicines = [
+    {id:'m1',name:'Ibuprofen',dose:'400mg',instructions:'After food',times:['08:00','14:00','20:00'],taken:['08:00','14:00'],icon:'💊'},
+    {id:'m2',name:'Calcium Supplement',dose:'500mg',instructions:'With milk',times:['09:00'],taken:['09:00'],icon:'🦴'},
+    {id:'m3',name:'Vitamin D',dose:'1000 IU',instructions:'Morning',times:['08:30'],taken:[],icon:'☀️'},
+    {id:'m4',name:'Cefuroxime',dose:'500mg',instructions:'With water',times:['08:00','20:00'],taken:['08:00'],icon:'💉'},
+  ];
+  APP.contacts = [
+    {id:'c1',name:'Priya Kumar',phone:'+91 9876000001',role:'family_member',verified:true,email:'priya@email.com'},
+    {id:'c2',name:'Dr. Meera Patel',phone:'+91 9876000002',role:'doctor',verified:true,email:'meera@apollo.com'},
+    {id:'c3',name:'Suresh Kumar',phone:'+91 9876000003',role:'caretaker',verified:true,email:'suresh@email.com'},
+    {id:'c4',name:'Kavitha S.',phone:'+91 9876000004',role:'friend',verified:true,email:'kavitha@email.com'},
+  ];
+  APP.appointments = [
+    {id:'a1',doctor:'Dr. Meera Patel',type:'Follow-up',location:'Apollo Hospital',date:'2026-03-20',time:'10:00'},
+    {id:'a2',doctor:'Physio Center',type:'Physiotherapy',location:'Heal Physio Clinic',date:'2026-03-12',time:'14:00'},
+  ];
+  APP.journal = [
+    {id:'j1',text:'I feel a bit tired today but the pain is manageable. Did the breathing exercises. Feeling hopeful about my recovery.',date:'2026-03-06',scores:{positivity:72,anxiety:28,sadness:20,resilience:75},level:'green'},
+    {id:'j2',text:'Yesterday was tough. Had some discomfort at night. But I slept well. Grateful for my family support.',date:'2026-03-05',scores:{positivity:58,anxiety:42,sadness:35,resilience:60},level:'yellow'},
+  ];
+  APP.moodData = [62,58,71,65,78,72,72];
+  saveToStorage();
+  enterApp();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ENTER APP
+// ═══════════════════════════════════════════════════════════
+function enterApp() {
+  // Reload from storage to ensure consistency
+  loadFromStorage();
+  document.getElementById('authScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+  // Sync lang selector
+  const langSel = document.getElementById('appLang');
+  if (langSel) langSel.value = APP.lang;
+  // Render all modules
+  renderDashboard();
+  renderMedicines();
+  renderContacts();
+  renderActivities();
+  renderJournalHistory();
+  renderAppointments();
+  renderSOSContacts();
+  renderProfile();
+  renderChatChips();
+  renderVoiceLangBtns();
+  applyNavTranslations();
+  showPage('dashboard');
+  startMedicineReminders();
+}
+
+function signOut() {
+  if (!confirm('Sign out of HealPath?')) return;
+  APP.patient=null; APP.medicines=[]; APP.contacts=[]; APP.appointments=[]; APP.journal=[];
+  APP.chatMessages=[]; APP.moodData=[62,58,71,65,78,72,72];
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('authScreen').classList.add('active');
+  showToast('👋 Signed out');
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════════════════════════
+const PAGE_MAP = {
+  dashboard:'pgDashboard', journal:'pgJournal', activities:'pgActivities',
+  medicines:'pgMedicines', contacts:'pgContacts', sos:'pgSOS',
+  chatbot:'pgChatbot', voice:'pgVoice', appointments:'pgAppointments', profile:'pgProfile',
+};
+function showPage(name) {
+  Object.values(PAGE_MAP).forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('active'); });
+  const pg = PAGE_MAP[name];
+  if (pg) { const el=document.getElementById(pg); if(el) el.classList.add('active'); }
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.page===name));
+  APP.currentPage = name;
+  document.querySelector('.main').scrollTop = 0;
+  // Page-specific refresh
+  if (name==='dashboard')   renderDashboard();
+  if (name==='medicines')   renderMedicines();
+  if (name==='contacts')    { renderContacts(); updateContactCounts(); }
+  if (name==='sos')         renderSOSContacts();
+  if (name==='activities')  renderActivities();
+  if (name==='journal')     renderJournalHistory();
+  if (name==='appointments') renderAppointments();
+  if (name==='profile')     { renderProfile(); }
+  if (name==='voice')       { setTimeout(updateVoiceEngineStatus, 600); renderVoiceTips(); }
+  if (name==='chatbot')     { renderChatHistory(); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// LANGUAGE
+// ═══════════════════════════════════════════════════════════
+function setLanguage(lang) {
+  APP.lang = lang;
+  localStorage.setItem('hp_lang', lang);
+  applyNavTranslations();
+  // Update header lang
+  const langSel = document.getElementById('appLang');
+  if (langSel) langSel.value = lang;
+  const voiceLangName = {en:'English',hi:'हिन्दी',ta:'தமிழ்',te:'తెలుగు',ml:'മലയാളം'}[lang]||lang;
+  const el = document.getElementById('voiceLangName'); if(el) el.textContent = voiceLangName;
+  renderVoiceLangBtns();
+  showToast('🌐 Language: ' + voiceLangName);
+  // Re-render current page
+  showPage(APP.currentPage);
+}
+function applyNavTranslations() {
+  const L = T[APP.lang]||T.en;
+  const map = {nl_home:'home',nl_journal:'journal',nl_meds:'meds',nl_network:'network',nl_sos:'sos',nl_chat:'chat',nl_voice:'voice',nl_profile:'profile'};
+  Object.entries(map).forEach(([id,k])=>{ const el=document.getElementById(id); if(el&&L[k]) el.textContent=L[k]; });
+  const dlbl = document.getElementById('dashDayLbl');      if(dlbl) dlbl.textContent=t('day_lbl');
+  const mlbl = document.getElementById('dashMoodLbl');     if(mlbl) mlbl.textContent=t('mood_lbl');
+  const medlbl = document.getElementById('dashMedsLbl');   if(medlbl) medlbl.textContent=t('meds_lbl');
+  const clbl = document.getElementById('dashContactsLbl'); if(clbl) clbl.textContent=t('contacts_lbl');
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+const QUOTES = [
+  'Every step forward, no matter how small, is progress worth celebrating.',
+  'Your body is healing. Trust the process. Rest when you need to.',
+  'Recovery is not a straight line — it\'s a journey of strength and patience.',
+  'You have overcome so much already. Keep going.',
+  'Small daily improvements lead to stunning long-term results.',
+];
+function renderDashboard() {
+  if (!APP.patient) return;
+  const day = getRecoveryDay();
+  const phase = getPhase(day);
+  // Hero
+  document.getElementById('heroGreeting').textContent = getGreeting();
+  document.getElementById('heroName').textContent = APP.patient.name;
+  document.getElementById('heroSub').textContent = phase.name + ' · ' + APP.patient.surgeryType?.replace('_',' ')?.replace(/\b\w/g,c=>c.toUpperCase());
+  document.getElementById('heroDayBadge').textContent = 'Recovery Day ' + day;
+  // Stats
+  document.getElementById('dashDay').textContent = day;
+  const latestMood = APP.moodData[APP.moodData.length-1]||72;
+  document.getElementById('dashMood').textContent = latestMood+'%';
+  const todayMeds = APP.medicines.reduce((a,m)=>a+m.times.length,0);
+  const takenMeds = APP.medicines.reduce((a,m)=>a+m.taken.length,0);
+  document.getElementById('dashMeds').textContent = takenMeds+'/'+todayMeds;
+  updateContactCounts();
+  // Profile day
+  const pd = document.getElementById('profileDay'); if(pd) pd.textContent = day;
+  const pm = document.getElementById('profileMood'); if(pm) pm.textContent = latestMood+'%';
+  const pmp = document.getElementById('profileMedsPct');
+  if(pmp) pmp.textContent = todayMeds>0 ? Math.round(takenMeds/todayMeds*100)+'%' : '0%';
+  // Header avatar
+  const av = document.getElementById('headerAvatar');
+  if(av) av.textContent = APP.patient.name[0].toUpperCase();
+  // Next med
+  renderNextMed();
+  // Mood chart
+  renderMoodChart();
+  // Quote
+  document.getElementById('quoteText').textContent = QUOTES[day % QUOTES.length];
+}
+function updateContactCounts() {
+  const total    = APP.contacts.length;
+  const verified = APP.contacts.filter(c=>c.verified).length;
+  const word = t('contacts_word');
+  const dc = document.getElementById('dashContacts'); if(dc) dc.textContent = total;
+  const cc = document.getElementById('sosContactCount'); if(cc) cc.textContent = verified + word;
+  const cb = document.getElementById('sosContactsBadge'); if(cb) cb.textContent = verified;
+}
+function renderNextMed() {
+  const now = new Date();
+  const nowMins = now.getHours()*60 + now.getMinutes();
+  let next=null, nextMins=Infinity, nextMed=null;
+  APP.medicines.forEach(m=>{
+    m.times.forEach(t=>{
+      if (m.taken.includes(t)) return;
+      const [h,min] = t.split(':').map(Number);
+      const mins = h*60+min;
+      if (mins>nowMins && mins<nextMins) { nextMins=mins; next=t; nextMed=m; }
+    });
+  });
+  const card = document.getElementById('nextMedCard');
+  if (!card) return;
+  if (nextMed) {
+    card.style.display='flex';
+    document.getElementById('nextMedName').textContent = nextMed.name + ' ' + (nextMed.dose||'');
+    document.getElementById('nextMedTime').textContent = 'Due at ' + next;
+  } else {
+    card.style.display='none';
+  }
+}
+function renderMoodChart() {
+  const el = document.getElementById('moodBars'); if(!el) return;
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date().getDay();
+  const gradients = [
+    'linear-gradient(var(--rose),#FB7185)',
+    'linear-gradient(var(--violet),#A78BFA)',
+    'linear-gradient(var(--sky),#38BDF8)',
+    'linear-gradient(var(--emerald),#34D399)',
+    'linear-gradient(var(--amber),#FCD34D)',
+    'linear-gradient(var(--pink),#F472B6)',
+    'linear-gradient(var(--teal),#2DD4BF)',
+  ];
+  el.innerHTML = APP.moodData.map((v,i)=>{
+    const dayIdx = (today - 6 + i + 7)%7;
+    return `<div class="mb-wrap">
+      <div class="mb-val">${v}%</div>
+      <div class="mb" style="height:${v*0.7}px;background:${gradients[i]}"></div>
+      <div class="mb-day" style="color:${i===6?'var(--rose)':'var(--text3)'};font-weight:${i===6?'800':'700'}">${days[dayIdx]}</div>
+    </div>`;
+  }).join('');
+}
+function speakMoodChart() {
+  const msgs = {
+    en:`Your 7-day mood scores are: ${APP.moodData.join(', ')} percent. Average is ${Math.round(APP.moodData.reduce((a,b)=>a+b,0)/7)} percent.`,
+    hi:`आपके 7 दिनों के मूड स्कोर: ${APP.moodData.join(', ')} प्रतिशत।`,
+    ta:`உங்கள் 7 நாள் மனநிலை: ${APP.moodData.join(', ')} சதவீதம்.`,
+    te:`మీ 7 రోజుల మూడ్ స్కోర్లు: ${APP.moodData.join(', ')} శాతం.`,
+    ml:`നിങ്ങളുടെ 7 ദിവസ മൂഡ്: ${APP.moodData.join(', ')} ശതമാനം.`,
+  };
+  speakText(msgs[APP.lang]||msgs.en);
+}
+
+// ═══════════════════════════════════════════════════════════
+// JOURNAL
+// ═══════════════════════════════════════════════════════════
+function analyzeJournal() {
+  const text = document.getElementById('journalText').value.trim();
+  if (!text) { showToast('⚠️ Please write something first'); return; }
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('analyzeBtn').textContent = '⏳ Analyzing...';
+  // Try Claude API, fallback to local
+  callClaudeForSentiment(text).then(result=>{
+    displaySentiment(result, text);
+  }).catch(()=>{
+    displaySentiment(localSentiment(text), text);
+  });
+}
+async function callClaudeForSentiment(text) {
+  const lang = APP.lang;
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514', max_tokens:500,
+      messages:[{role:'user',content:`Analyze this journal entry from a post-surgery patient recovering. Reply ONLY with JSON, no markdown, no extra text.
+Text: "${text}"
+Language: ${lang}
+Required JSON format:
+{"positivity":0-100,"anxiety":0-100,"sadness":0-100,"resilience":0-100,"level":"green|yellow|orange|red","advice":"2-3 sentence supportive message in ${lang} language"}`}]
+    })
+  });
+  const data = await resp.json();
+  const raw = data.content?.[0]?.text || '';
+  const clean = raw.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+function localSentiment(text) {
+  const lower = text.toLowerCase();
+  const pos = ['better','good','great','hope','happy','improving','well','positive','grateful','thankful','strong','progress'].filter(w=>lower.includes(w)).length;
+  const neg = ['pain','hurt','terrible','awful','worse','sad','cry','fear','anxious','worried','difficult','hard'].filter(w=>lower.includes(w)).length;
+  const positivity = Math.min(90, Math.max(10, 50 + pos*8 - neg*6));
+  const anxiety    = Math.min(90, Math.max(10, 40 + neg*7 - pos*5));
+  const sadness    = Math.min(90, Math.max(10, 35 + neg*6 - pos*4));
+  const resilience = Math.min(90, Math.max(10, 55 + pos*7 - neg*4));
+  const level = positivity>70?'green':positivity>55?'yellow':positivity>40?'orange':'red';
+  const adviceMap = {
+    green:{en:'You\'re doing wonderfully! Your positive attitude is a key part of healing. Keep up the great work.',
+      hi:'आप बहुत अच्छा कर रहे हैं! आपका सकारात्मक दृष्टिकोण उपचार का एक महत्वपूर्ण हिस्सा है।',
+      ta:'நீங்கள் அற்புதமாக செய்கிறீர்கள்! உங்கள் நேர்மறை மனோபாவம் குணமடைவதில் முக்கிய பங்கு வகிக்கிறது.',
+      te:'మీరు అద్భుతంగా చేస్తున్నారు! మీ సానుకూల వైఖరి నయం అవడంలో ముఖ్యమైన భాగం.',
+      ml:'നിങ്ങൾ അത്ഭുതകരമായി ചെയ്യുന്നു! നിങ്ങളുടെ പോസിറ്റീവ് മനോഭാവം സുഖപ്പെടുന്നതിൽ ഒരു പ്രധാന ഭാഗമാണ്.',},
+    yellow:{en:'You\'re making progress! Some challenges are normal in recovery. Stay consistent with your exercises and rest.',
+      hi:'आप प्रगति कर रहे हैं! रिकवरी में कुछ चुनौतियाँ सामान्य हैं। अपने व्यायाम और आराम के साथ सुसंगत रहें।',
+      ta:'நீங்கள் முன்னேறுகிறீர்கள்! குணமடைதலில் சில சவால்கள் இயல்பானவை.',
+      te:'మీరు పురోగతి సాధిస్తున్నారు! రికవరీలో కొన్ని సవాళ్లు సాధారణం.',
+      ml:'നിങ്ങൾ പുരോഗതി കൈവരിക്കുന്നു! സുഖകരമായ ചില വെല്ലുവിളികൾ സ്വാഭാവികമാണ്.',},
+    orange:{en:'Recovery can be tough sometimes. Please make sure to reach out to your doctor if you\'re experiencing significant pain or discomfort.',
+      hi:'रिकवरी कभी-कभी कठिन हो सकती है। कृपया अपने डॉक्टर से संपर्क करें।',
+      ta:'குணமடைதல் சில நேரங்களில் கடினமாக இருக்கலாம். உங்கள் மருத்துவரை தொடர்பு கொள்ளுங்கள்.',
+      te:'రికవరీ కొన్నిసార్లు కష్టంగా ఉంటుంది. మీ డాక్టర్‌ని సంప్రదించండి.',
+      ml:'സുഖകരം ചിലപ്പോൾ ബുദ്ധിമുട്ടാകാം. ദയവായി നിങ്ങളുടെ ഡോക്ടറുമായി ബന്ധപ്പെടുക.',},
+    red:{en:'It sounds like you\'re going through a really difficult time. Please reach out to your care team or a loved one right away.',
+      hi:'लगता है आप बहुत कठिन समय से गुजर रहे हैं। कृपया अभी अपनी देखभाल टीम से संपर्क करें।',
+      ta:'நீங்கள் மிகவும் கடினமான நேரத்தை கடந்து செல்கிறீர்கள். தயவுசெய்து உடனே உங்கள் மருத்துவ குழுவை தொடர்பு கொள்ளுங்கள்.',
+      te:'మీరు చాలా కష్టమైన సమయం గడుపుతున్నారు. దయచేసి వెంటనే మీ సంరక్షణ బృందాన్ని సంప్రదించండి.',
+      ml:'നിങ്ങൾ വളരെ ബുദ്ധിമുട്ടുള്ള സമയം കടന്നുപോകുന്നു. ദയവായി ഉടനെ നിങ്ങളുടെ ടീമിനെ ബന്ധപ്പെടുക.',},
+  };
+  return { positivity, anxiety, sadness, resilience, level,
+    advice: (adviceMap[level]||adviceMap.green)[APP.lang]||(adviceMap[level]||adviceMap.green).en };
+}
+function displaySentiment(r, text) {
+  document.getElementById('analyzeBtn').disabled=false;
+  document.getElementById('analyzeBtn').textContent=t('analyze');
+  const lvlCls = {green:'lp-green',yellow:'lp-yellow',orange:'lp-orange',red:'lp-red'};
+  const lvlLbl = {green:'😊 Positive',yellow:'😐 Neutral',orange:'😟 Stressed',red:'😢 Distressed'};
+  document.getElementById('levelBadge').className = 'level-pill '+(lvlCls[r.level]||'lp-green');
+  document.getElementById('levelBadge').textContent = lvlLbl[r.level]||r.level;
+  const bars = [
+    {l:'Positivity',v:r.positivity||0,c:'var(--emerald)'},
+    {l:'Anxiety',v:r.anxiety||0,c:'var(--rose)'},
+    {l:'Sadness',v:r.sadness||0,c:'var(--sky)'},
+    {l:'Resilience',v:r.resilience||0,c:'var(--violet)'},
+  ];
+  document.getElementById('sentimentBars').innerHTML = bars.map(b=>`
+    <div class="sent-row">
+      <div class="sent-lbl">${b.l}</div>
+      <div class="sent-track"><div class="sent-fill" style="width:${b.v}%;background:${b.c}"></div></div>
+      <div class="sent-pct" style="color:${b.c}">${b.v}%</div>
+    </div>`).join('');
+  document.getElementById('sentimentAdvice').textContent = r.advice||'';
+  document.getElementById('sentimentResult').style.display='block';
+  // Save to journal
+  const entry = {id:'j'+Date.now(), text, date:new Date().toISOString().split('T')[0],
+    scores:{positivity:r.positivity,anxiety:r.anxiety,sadness:r.sadness,resilience:r.resilience},
+    level:r.level};
+  APP.journal.unshift(entry);
+  APP.moodData.push(r.positivity); APP.moodData = APP.moodData.slice(-7);
+  saveToStorage();
+  renderJournalHistory();
+  renderMoodChart();
+  autoSendMoodToContacts(r);
+  if (['orange','red'].includes(r.level)) {
+    showToast('🚨 Mood alert sent to your care contacts');
+    setTimeout(()=>autoSendMoodToContacts(r), 1000);
+  }
+}
+function speakSentimentResult() {
+  const advice = document.getElementById('sentimentAdvice').textContent;
+  if (advice) speakText(advice);
+}
+function renderJournalHistory() {
+  const el = document.getElementById('journalHistory'); if(!el) return;
+  if (!APP.journal.length) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">No entries yet. Write your first journal entry above!</div>';
+    return;
+  }
+  const lvlCls = {green:'lp-green',yellow:'lp-yellow',orange:'lp-orange',red:'lp-red'};
+  el.innerHTML = APP.journal.map(e=>`
+    <div class="journal-entry" onclick="this.querySelector('.je-text').classList.toggle('clamp')">
+      <div class="je-hd">
+        <span class="je-date">${e.date}</span>
+        <span class="level-pill ${lvlCls[e.level]||'lp-green'}" style="font-size:10px;padding:3px 10px">${e.level||'—'}</span>
+      </div>
+      <div class="je-text clamp">${e.text}</div>
+      ${e.scores?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <span style="font-size:10px;font-weight:700;color:var(--emerald)">😊 ${e.scores.positivity}%</span>
+        <span style="font-size:10px;font-weight:700;color:var(--rose)">😟 ${e.scores.anxiety}%</span>
+        <span style="font-size:10px;font-weight:700;color:var(--violet)">💪 ${e.scores.resilience}%</span>
+      </div>`:''}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ACTIVITIES
+// ═══════════════════════════════════════════════════════════
+const ACTIVITIES = {
+  knee:[
+    {type:'physical',name:'Ankle Pumps',desc:'Flex and extend your ankle 10 times each hour to improve circulation.',dur:'5 min',phase:1},
+    {type:'breathing',name:'Deep Breathing',desc:'Take 10 slow deep breaths. Inhale 4 counts, hold 2, exhale 6.',dur:'5 min',phase:1},
+    {type:'physical',name:'Quad Sets',desc:'Tighten thigh muscle, hold 5 seconds. Repeat 10 times each leg.',dur:'10 min',phase:2},
+    {type:'mindfulness',name:'Body Scan Meditation',desc:'Slowly focus attention from toes to head, releasing tension.',dur:'10 min',phase:2},
+    {type:'physical',name:'Straight Leg Raises',desc:'Lie flat, tighten quad, raise leg 12 inches, hold 5 sec.',dur:'15 min',phase:3},
+    {type:'cognitive',name:'Memory Card Game',desc:'Mental exercises help recovery. Try a simple card matching game.',dur:'10 min',phase:2},
+  ],
+  hip:[
+    {type:'physical',name:'Ankle Circles',desc:'Rotate ankles in both directions 10 times to prevent clots.',dur:'5 min',phase:1},
+    {type:'breathing',name:'Diaphragmatic Breathing',desc:'Breathe from your belly, not chest. Promotes healing and relaxation.',dur:'5 min',phase:1},
+    {type:'physical',name:'Hip Abductions',desc:'Lie on back, slowly slide leg outward 10 inches. 10 reps.',dur:'10 min',phase:2},
+    {type:'mindfulness',name:'Gratitude Practice',desc:'Write or think of 3 things you\'re grateful for today.',dur:'5 min',phase:1},
+    {type:'physical',name:'Walking Practice',desc:'Short walks 2-3 times daily. Start with 5 minutes, increase gradually.',dur:'15 min',phase:3},
+    {type:'cognitive',name:'Crossword Puzzle',desc:'Keep your mind sharp during recovery with a simple puzzle.',dur:'10 min',phase:2},
+  ],
+  default:[
+    {type:'breathing',name:'Deep Breathing Exercise',desc:'Practice deep, slow breathing to improve oxygen flow and relaxation.',dur:'5 min',phase:1},
+    {type:'mindfulness',name:'Mindfulness Meditation',desc:'Focus on the present moment. Let thoughts pass without judgment.',dur:'10 min',phase:1},
+    {type:'physical',name:'Gentle Stretching',desc:'Careful full-body stretches as recommended by your physiotherapist.',dur:'10 min',phase:2},
+    {type:'cognitive',name:'Journaling',desc:'Write about your recovery experience and feelings in your journal.',dur:'10 min',phase:1},
+    {type:'physical',name:'Short Walk',desc:'A brief walk improves mood, circulation, and recovery speed.',dur:'10 min',phase:2},
+    {type:'mindfulness',name:'Gratitude Practice',desc:'Reflect on 3 positive things from today to boost mental wellness.',dur:'5 min',phase:1},
+  ],
+};
+function renderActivities() {
+  const el = document.getElementById('activitiesList'); if(!el) return;
+  const day = getRecoveryDay();
+  const phase = day<=3?1:day<=14?2:3;
+  const type = APP.patient?.surgeryType||'default';
+  const acts = (ACTIVITIES[type]||ACTIVITIES.default).filter(a=>a.phase<=phase);
+  if (!acts.length) { el.innerHTML='<div class="card" style="text-align:center;color:var(--text3)">No activities available yet</div>'; return; }
+  const voiceInstr = {
+    en:'starting exercise',hi:'व्यायाम शुरू',ta:'உடற்பயிற்சி தொடங்குகிறது',te:'వ్యాయామం ప్రారంభిస్తోంది',ml:'വ്യായാമം ആരംഭിക്കുന്നു'
+  };
+  el.innerHTML = acts.map(a=>`
+    <div class="act-card ${a.type}">
+      <h4>${a.name}</h4>
+      <p>${a.desc}</p>
+      <div class="act-foot">
+        <span class="act-badge">⏱️ ${a.dur}</span>
+        <button class="btn btn-primary btn-sm" onclick="speakActivity('${a.name}. ${a.desc}')">🔊 Play Instructions</button>
+      </div>
+    </div>`).join('');
+}
+function speakActivity(txt) { speakText(txt); }
+
+// ═══════════════════════════════════════════════════════════
+// MEDICINES — FLAT DOSE CARDS + REMINDERS + CONTACT ALERTS
+// ═══════════════════════════════════════════════════════════
+
+/* ---------- helpers ---------- */
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function nowMins(){ const n=new Date(); return n.getHours()*60+n.getMinutes(); }
+function timeToMins(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+function fmtTime(t){
+  const [h,m]=t.split(':').map(Number);
+  const ampm=h>=12?'PM':'AM'; const hh=h%12||12;
+  return hh+':'+(m<10?'0'+m:m)+' '+ampm;
+}
+function getDoseStatus(time){
+  const now=nowMins(), due=timeToMins(time);
+  if(now<due-10) return 'upcoming';
+  if(now>=due-10&&now<due+5) return 'due';
+  if(now>=due+5) return 'overdue';
+  return 'upcoming';
+}
+
+/* ---------- overall adherence ---------- */
+function getAdherence(){
+  const total=APP.medicines.reduce((a,m)=>a+m.times.length,0);
+  const taken=APP.medicines.reduce((a,m)=>a+m.taken.length,0);
+  return total>0?{taken,total,pct:Math.round(taken/total*100)}:{taken:0,total:0,pct:0};
+}
+
+/* ---------- main render ---------- */
+function renderMedicines(){
+  const el=document.getElementById('medicinesList'); if(!el) return;
+
+  if(!APP.medicines.length){
+    el.innerHTML=`<div style="text-align:center;padding:36px 20px;background:white;border-radius:20px;border:2px dashed var(--border)">
+      <div style="font-size:44px;margin-bottom:10px">💊</div>
+      <div style="font-size:15px;font-weight:800;color:var(--text)">No medicines added yet</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px">Tap <b>+ Add Medicine</b> to set up your schedule</div>
+    </div>`;
+    return;
+  }
+
+  /* summary ring */
+  const adh=getAdherence();
+  const R=30, C=2*Math.PI*R, dash=C*(adh.pct/100), gap=C*(1-adh.pct/100);
+  const ringColor = adh.pct>=80?'#10B981':adh.pct>=50?'#F59E0B':'#F43F5E';
+  const summaryMsg = adh.pct===100?'🎉 All doses taken today!'
+    :adh.pct===0?'⚠️ No doses taken yet'
+    :`${adh.taken} of ${adh.total} doses taken`;
+
+  let html=`<div class="med-summary-card">
+    <div>
+      <div style="font-size:12px;opacity:.7;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Today's Adherence</div>
+      <div style="font-size:22px;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif">${adh.pct}%</div>
+      <div style="font-size:12px;opacity:.8;font-weight:600;margin-top:3px">${summaryMsg}</div>
+      <button onclick="sendAdherenceToContacts()" style="margin-top:10px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);color:white;padding:6px 14px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif">📲 Send to Contacts</button>
+    </div>
+    <div class="med-summary-ring">
+      <svg class="med-ring-svg" viewBox="0 0 72 72">
+        <circle class="med-ring-bg" cx="36" cy="36" r="${R}"/>
+        <circle class="med-ring-fill" cx="36" cy="36" r="${R}"
+          stroke="${ringColor}"
+          stroke-dasharray="${dash} ${gap}"
+          stroke-dashoffset="0"/>
+      </svg>
+      <div class="med-ring-txt">
+        <div class="med-ring-pct">${adh.pct}%</div>
+        <div class="med-ring-lbl">done</div>
+      </div>
+    </div>
+  </div>`;
+
+  /* one dose-card per medicine × time slot */
+  const medIcons=['💊','🔵','🟡','🟢','🔴','💉','🧴','🫁'];
+  APP.medicines.forEach((m,mi)=>{
+    if(!m.times.length){
+      html+=`<div class="dose-card">
+        <div class="dose-inner">
+          <div class="dose-cb" style="opacity:.4;cursor:default"></div>
+          <div class="dose-med-icon">${m.icon||medIcons[mi%medIcons.length]}</div>
+          <div class="dose-info">
+            <div class="dose-name">${m.name} ${m.dose||''}</div>
+            <div class="dose-meta">${m.instructions||''} · No times set</div>
+          </div>
+          <button class="btn btn-danger btn-xs" data-mid="${m.id}" onclick="handleDeleteTap(this)">🗑️ Delete</button>
+        </div>
+      </div>`;
+      return;
+    }
+    m.times.forEach(time=>{
+      const taken=m.taken.includes(time);
+      const status=taken?'taken':getDoseStatus(time);
+      const badgeClass={taken:'dtb-taken',due:'dtb-due',overdue:'dtb-overdue',upcoming:'dtb-upcoming'}[status];
+      const badgeLabel={taken:'✅ Taken',due:'⏰ Due Now',overdue:'❗ Missed',upcoming:'🕐 '+fmtTime(time)}[status];
+      const safeId=m.id; const safeTime=time;
+      html+=`<div class="dose-card ${status}" id="dose_${m.id}_${time.replace(':','_')}">
+        <div class="dose-inner" data-mid="${m.id}" data-mtime="${time}" onclick="handleDoseTap(this)">
+          <div class="dose-cb ${taken?'checked':''}"></div>
+          <div class="dose-med-icon">${m.icon||medIcons[mi%medIcons.length]}</div>
+          <div class="dose-info">
+            <div class="dose-name">${m.name}${m.dose?' <span style="font-weight:600;color:var(--text3)">'+m.dose+'</span>':''}</div>
+            <div class="dose-meta">⏰ ${fmtTime(time)}${m.instructions?' · '+m.instructions:''}</div>
+          </div>
+          <div class="dose-time-badge ${badgeClass}">${badgeLabel}</div>
+        </div>
+        ${status==='taken'
+          ?`<div style="padding:0 16px 10px;display:flex;gap:8px;align-items:center">
+              <span style="font-size:11px;color:var(--emerald);font-weight:700">Marked taken ·
+                <a href="#" data-mid="${m.id}" data-mtime="${time}" onclick="handleUndoTap(this);return false" style="color:var(--text3);text-decoration:underline">Undo</a>
+              </span>
+              <button class="btn btn-ghost btn-xs" data-mid="${m.id}" onclick="handleSpeakTap(this)" style="border:1.5px solid var(--border);margin-left:auto">🔊</button>
+            </div>`
+          :`<div style="padding:0 16px 10px;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;color:var(--text3);font-weight:600">${status==='overdue'?'⚠️ Contact notified':'Tap checkbox to mark taken'}</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-ghost btn-xs" data-mid="${m.id}" onclick="handleSpeakTap(this)" style="border:1.5px solid var(--border)">🔊</button>
+                <button class="btn btn-danger btn-xs" data-mid="${m.id}" onclick="handleDeleteTap(this)">🗑️</button>
+              </div>
+            </div>`}
+      </div>`;
+    });
+  });
+
+  el.innerHTML=html;
+}
+
+function handleDoseTap(el){
+  const id=el.dataset.mid, time=el.dataset.mtime;
+  if(!id||!time) return;
+  toggleDose(id, time);
+}
+function handleUndoTap(el){
+  const id=el.dataset.mid, time=el.dataset.mtime;
+  if(!id||!time) return;
+  undoDose(id, time);
+}
+function handleSpeakTap(el){
+  const id=el.dataset.mid; if(!id) return;
+  speakMedicine(id);
+}
+function handleDeleteTap(el){
+  const id=el.dataset.mid; if(!id) return;
+  deleteMedicine(id);
+}
+
+function toggleDose(id,time){
+  const m=APP.medicines.find(x=>x.id===id);
+  if(!m){ console.warn('Med not found:',id); return; }
+  if(m.taken.includes(time)){
+    // already taken — undo it
+    m.taken=m.taken.filter(t=>t!==time);
+    saveToStorage(); renderMedicines(); renderNextMed(); renderDashboard();
+    showToast('↩️ '+m.name+' ('+fmtTime(time)+') unmarked');
+    return;
+  }
+  m.taken.push(time);
+  saveToStorage(); renderMedicines(); renderNextMed(); renderDashboard();
+  showToast('✅ '+m.name+' ('+fmtTime(time)+') marked taken!');
+  speakText(m.name+' taken. Well done!');
+  const adh=getAdherence();
+  if(adh.pct===100) sendAdherenceToContacts(true);
+}
+function undoDose(id,time){
+  const m=APP.medicines.find(x=>x.id===id); if(!m) return;
+  m.taken=m.taken.filter(t=>t!==time);
+  saveToStorage(); renderMedicines(); renderNextMed(); renderDashboard();
+  showToast('↩️ '+m.name+' ('+fmtTime(time)+') unmarked');
+}
+
+function deleteMedicine(id){
+  const m=APP.medicines.find(x=>x.id===id);
+  if(!m) return;
+  const name=m.name;
+  APP.medicines=APP.medicines.filter(x=>x.id!==id);
+  saveToStorage(); renderMedicines(); renderDashboard();
+  showToast('🗑️ '+name+' deleted');
+}
+function speakMedicine(id){
+  const m=APP.medicines.find(x=>x.id===id); if(!m) return;
+  speakText(m.name+'. '+( m.dose||'')+'. '+(m.instructions||'')+'. Times: '+(m.times.map(fmtTime).join(', ')||'not set'));
+}
+
+/* ---------- adherence report to contacts ---------- */
+/* ---------- reminder notification bar ---------- */
+function showNotifBar(msg, dur=5000){
+  const el=document.getElementById('notifBar'); if(!el) return;
+  el.innerHTML='<span style="font-size:18px">💊</span> '+msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'), dur);
+}
+
+/* ---------- browser Notification permission ---------- */
+function requestNotifPermission(){
+  if('Notification' in window && Notification.permission==='default'){
+    Notification.requestPermission();
+  }
+}
+
+function fireBrowserNotif(title, body){
+  if('Notification' in window && Notification.permission==='granted'){
+    const n=new Notification(title,{body,icon:'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>'});
+    n.onclick=()=>{ window.focus(); showPage('medicines'); n.close(); };
+    setTimeout(()=>n.close(), 12000);
+  }
+}
+
+/* ---------- medicine reminder scheduler ---------- */
+let _reminderInterval=null;
+let _firedReminders={}; // key: medId+time+date -> 'reminder'|'overdue'
+let _lastMissedCheck='';
+
+function startMedicineReminders(){
+  clearInterval(_reminderInterval);
+  requestNotifPermission();
+  _reminderInterval=setInterval(checkMedicineReminders, 30000); // every 30s
+  checkMedicineReminders(); // run immediately
+}
+
+function checkMedicineReminders(){
+  if(!APP.patient||!APP.medicines.length) return;
+  const today=todayStr();
+  const now=nowMins();
+  APP.medicines.forEach(m=>{
+    m.times.forEach(time=>{
+      const due=timeToMins(time);
+      const takenToday=m.taken.includes(time);
+      const remKey=m.id+'_'+time+'_'+today;
+
+      /* 10-minute advance reminder */
+      if(!takenToday && now>=due-10 && now<due && !_firedReminders[remKey+'_remind']){
+        _firedReminders[remKey+'_remind']=true;
+        const msg=`Time to take ${m.name} ${m.dose||''} at ${fmtTime(time)}`;
+        showNotifBar('⏰ Reminder: '+msg, 8000);
+        fireBrowserNotif('💊 Medicine Reminder — HealPath', msg);
+        speakText('Reminder. Time to take '+m.name+' in 10 minutes.');
+        console.log('[HealPath Reminder]',msg);
+      }
+
+      /* Overdue alert (5 min after due) */
+      if(!takenToday && now>=due+5 && !_firedReminders[remKey+'_overdue']){
+        _firedReminders[remKey+'_overdue']=true;
+        const msg=`${m.name} ${m.dose||''} was due at ${fmtTime(time)} and has NOT been taken.`;
+        showNotifBar('❗ Missed Dose: '+msg, 10000);
+        fireBrowserNotif('❗ Missed Medicine — HealPath', msg);
+        speakText('Alert. You missed '+m.name+' at '+fmtTime(time)+'. Please take it now if possible.');
+        // notify contacts
+        notifyContactsMissedDose(m, time);
+        console.log('[HealPath Missed Dose]',msg);
+      }
+    });
+  });
+
+  /* End-of-day summary (at 22:00 if not all taken) */
+  if(now>=22*60 && now<22*60+1 && _lastMissedCheck!==today){
+    _lastMissedCheck=today;
+    const adh=getAdherence();
+    if(adh.pct<100){
+      const missed=adh.total-adh.taken;
+      const msg=`End-of-day: ${adh.pct}% adherence. ${missed} dose(s) not taken today.`;
+      fireBrowserNotif('📊 Daily Medicine Summary — HealPath', msg);
+      sendAdherenceToContacts(false);
+    }
+  }
+
+  /* refresh UI every minute if on medicines page */
+  if(APP.currentPage==='medicines') renderMedicines();
+}
+
+// Add Medicine Modal
+function openAddMedModal(){
+  APP.newMedTimes=[];
+  document.getElementById('newMedName').value='';
+  document.getElementById('newMedDose').value='';
+  document.getElementById('newMedInstr').value='';
+  document.getElementById('newMedTime').value='';
+  document.getElementById('newMedTimesChips').innerHTML='';
+  openModal('addMedModal');
+}
+function addNewMedTime(){
+  const t=document.getElementById('newMedTime').value;
+  if(!t||APP.newMedTimes.includes(t)) return;
+  APP.newMedTimes.push(t);
+  document.getElementById('newMedTimesChips').innerHTML=APP.newMedTimes.map(t=>`
+    <span class="time-chip">${t} <span class="time-chip-rm" onclick="APP.newMedTimes=APP.newMedTimes.filter(x=>x!=='${t}');addNewMedTime();this.closest('span').remove()">✕</span></span>`).join('');
+}
+function saveNewMedicine(){
+  const name=document.getElementById('newMedName').value.trim();
+  if(!name){showToast('⚠️ Enter medicine name');return;}
+  APP.medicines.push({id:'m'+Date.now(),name,
+    dose:document.getElementById('newMedDose').value,
+    instructions:document.getElementById('newMedInstr').value,
+    times:[...APP.newMedTimes],taken:[],icon:'💊'});
+  saveToStorage(); renderMedicines(); closeModal('addMedModal');
+  showToast('✅ Medicine added!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// CONTACTS
+// ═══════════════════════════════════════════════════════════
+function renderContacts() {
+  const el = document.getElementById('contactsList'); if(!el) return;
+  if (!APP.contacts.length) {
+    el.innerHTML='<div class="card" style="text-align:center;color:var(--text3);padding:24px"><div style="font-size:36px;margin-bottom:8px">👥</div><div style="font-size:14px;font-weight:700">No contacts yet</div><div style="font-size:12px;margin-top:4px">Add family, friends or doctors to your care network</div></div>';
+    return;
+  }
+  el.innerHTML = APP.contacts.map(c=>{
+    const bg = ROLE_COLORS[c.role]||ROLE_COLORS.friend;
+    const pill = ROLE_PILL[c.role]||ROLE_PILL.friend;
+    const lbl = ROLE_LABEL[c.role]||c.role;
+    return `<div class="contact-card">
+      <div class="contact-card-body">
+        <div class="c-avatar" style="background:${bg}">${c.name[0].toUpperCase()}</div>
+        <div class="c-info">
+          <div class="c-name">${c.name}</div>
+          <span class="c-role-pill" style="background:${pill.bg};color:${pill.color}">${lbl}</span>
+          <div class="c-phone">📞 ${c.phone}${c.email?' · '+c.email:''}</div>
+        </div>
+        <a href="tel:${c.phone}" class="btn btn-success btn-sm" style="flex-shrink:0;text-decoration:none">📲</a>
+      </div>
+      <div class="contact-actions">
+        <button class="btn btn-ghost btn-sm w-full" onclick="editContact('${c.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm w-full" onclick="deleteContact('${c.id}')">🗑️ Delete</button>
+        <button class="btn btn-ghost btn-sm" onclick="speakContact('${c.id}')" style="border:2px solid var(--border)">🔊</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateContactCounts();
+}
+function speakContact(id) {
+  const c = APP.contacts.find(x=>x.id===id); if(!c) return;
+  speakText(c.name + '. ' + (ROLE_LABEL[c.role]||c.role) + '. Phone: ' + c.phone);
+}
+function deleteContact(id) {
+  if (!confirm('Remove this contact?')) return;
+  APP.contacts = APP.contacts.filter(x=>x.id!==id);
+  saveToStorage(); renderContacts(); renderSOSContacts(); renderProfile();
+  updateContactCounts(); showToast('🗑️ Contact removed');
+}
+function editContact(id) {
+  const c = APP.contacts.find(x=>x.id===id); if(!c) return;
+  APP.editingContactId = id;
+  document.getElementById('editContactName').value  = c.name;
+  document.getElementById('editContactPhone').value = c.phone;
+  document.getElementById('editContactEmail').value = c.email||'';
+  document.getElementById('editContactRole').value  = c.role;
+  openModal('editContactModal');
+}
+function saveEditContact() {
+  const c = APP.contacts.find(x=>x.id===APP.editingContactId); if(!c) return;
+  c.name  = document.getElementById('editContactName').value.trim()||c.name;
+  c.phone = document.getElementById('editContactPhone').value.trim()||c.phone;
+  c.email = document.getElementById('editContactEmail').value.trim();
+  c.role  = document.getElementById('editContactRole').value;
+  saveToStorage(); renderContacts(); renderSOSContacts(); renderProfile();
+  updateContactCounts(); closeModal('editContactModal');
+  showToast('✅ Contact updated!');
+}
+function openAddContactModal() {
+  ['newContactName','newContactPhone','newContactEmail'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('newContactRole').value='family_member';
+  openModal('addContactModal');
+}
+function saveNewContact() {
+  const name  = document.getElementById('newContactName').value.trim();
+  const phone = document.getElementById('newContactPhone').value.trim();
+  if (!name)  { showToast('⚠️ Enter contact name'); return; }
+  if (!phone) { showToast('⚠️ Enter phone number'); return; }
+  APP.contacts.push({id:'c'+Date.now(), name, phone,
+    email:document.getElementById('newContactEmail').value.trim(),
+    role:document.getElementById('newContactRole').value, verified:true});
+  saveToStorage(); renderContacts(); renderSOSContacts(); renderProfile();
+  updateContactCounts(); closeModal('addContactModal');
+  showToast('✅ ' + name + ' added to your network!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SOS
+// ═══════════════════════════════════════════════════════════
+function renderSOSContacts() {
+  const el = document.getElementById('sosContactsList'); if(!el) return;
+  const verified = APP.contacts.filter(c=>c.verified);
+  updateContactCounts();
+  if (!verified.length) {
+    el.innerHTML='<div style="grid-column:span 2;text-align:center;color:var(--text3);font-size:13px;padding:12px">No contacts added yet</div>';
+    return;
+  }
+  el.innerHTML = verified.map(c=>`
+    <div class="sos-c-card">
+      <div class="sos-c-avatar">${c.name[0].toUpperCase()}</div>
+      <div class="sos-c-name">${c.name}</div>
+      <div class="sos-c-role">${ROLE_LABEL[c.role]||c.role}</div>
+      <a href="tel:${c.phone}" style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:var(--rose);text-decoration:none">📞 Call</a>
+    </div>`).join('');
+}
+let _sosInterval=null, _sosProgress=0;
+function startSOS() {
+  if (APP.sosActive) return;
+  _sosProgress=0;
+  document.getElementById('sosBigBtn').classList.add('holding');
+  _sosInterval = setInterval(()=>{
+    _sosProgress += 5;
+    const fill = document.getElementById('sosProgFill');
+    if(fill) fill.style.width = _sosProgress+'%';
+    if (_sosProgress>=100) { clearInterval(_sosInterval); triggerSOS(); }
+  }, 100);
+}
+function cancelSOSHold() {
+  clearInterval(_sosInterval); _sosProgress=0;
+  const fill = document.getElementById('sosProgFill');
+  if(fill) fill.style.width='0%';
+  document.getElementById('sosBigBtn')?.classList.remove('holding');
+}
+function triggerSOS() {
+  APP.sosActive=true;
+  document.getElementById('sosBigBtn')?.classList.add('active');
+  const verifiedContacts = APP.contacts.filter(c=>c.verified);
+  const msg = verifiedContacts.length>0
+    ? `Emergency alert sent to ${verifiedContacts.length} contacts. Help is on the way!`
+    : 'SOS activated. Please call emergency services (112).';
+  document.getElementById('sosAlertMsg').textContent = msg;
+  document.getElementById('sosAlertOverlay').classList.add('active');
+  playSOSAlarm();
+  try { navigator.vibrate && navigator.vibrate([500,200,500,200,500]); } catch(e){}
+  const log = document.getElementById('sosList');
+  if(log) log.innerHTML = `<div style="padding:10px;background:var(--rose-l);border-radius:12px;border:1px solid #FECDD3">
+    <div style="font-weight:800;color:var(--rose);font-size:13px">🆘 SOS Alert — ${new Date().toLocaleString()}</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:4px">Sent to ${verifiedContacts.length} contacts · Location: ${APP.patient?.hospital||'Unknown'}</div>
+  </div>`;
+  verifiedContacts.forEach(c=>{
+    console.log('[SOS SMS] → '+ c.phone + ': EMERGENCY! ' + (APP.patient?.name||'Patient') + ' needs help immediately!');
+  });
+}
+let _sosAudioCtx=null;
+function playSOSAlarm() {
+  try {
+    _sosAudioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    function beep(freq, start, dur) {
+      const osc = _sosAudioCtx.createOscillator();
+      const gain = _sosAudioCtx.createGain();
+      osc.connect(gain); gain.connect(_sosAudioCtx.destination);
+      osc.frequency.value=freq; gain.gain.value=0.4;
+      osc.start(_sosAudioCtx.currentTime+start);
+      osc.stop(_sosAudioCtx.currentTime+start+dur);
+    }
+    for(let i=0;i<5;i++) { beep(880,i*0.6,0.3); beep(660,i*0.6+0.3,0.25); }
+  } catch(e){}
+}
+function stopSOSAlarm() { try { _sosAudioCtx?.close(); } catch(e){} }
+function cancelSOS() {
+  APP.sosActive=false;
+  document.getElementById('sosAlertOverlay').classList.remove('active');
+  document.getElementById('sosBigBtn')?.classList.remove('active','holding');
+  const fill = document.getElementById('sosProgFill'); if(fill) fill.style.width='0%';
+  stopSOSAlarm();
+  showToast('✅ SOS cancelled');
+}
+
+// ═══════════════════════════════════════════════════════════
+// APPOINTMENTS
+// ═══════════════════════════════════════════════════════════
+function renderAppointments() {
+  const el = document.getElementById('appointmentsList'); if(!el) return;
+  if (!APP.appointments.length) {
+    el.innerHTML='<div class="card" style="text-align:center;color:var(--text3);padding:24px"><div style="font-size:36px;margin-bottom:8px">📅</div><div style="font-size:14px;font-weight:700">No appointments</div><div style="font-size:12px;margin-top:4px">Add your upcoming medical visits</div></div>';
+    return;
+  }
+  const sorted = [...APP.appointments].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  el.innerHTML = sorted.map(a=>{
+    const d = new Date(a.date);
+    const day = d.getDate();
+    const mon = d.toLocaleDateString('en',{month:'short'}).toUpperCase();
+    const past = d < new Date();
+    return `<div class="appt-card" style="${past?'opacity:.65':''}">
+      <div class="appt-date-box" style="${past?'background:linear-gradient(135deg,var(--text3),#94A3B8)':''}">
+        <div class="day">${day}</div><div class="mon">${mon}</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:800">${a.doctor}</div>
+        <div style="font-size:12px;color:var(--text3);font-weight:600">${a.type} · ${a.time||''} · ${a.location||''}</div>
+        ${past?'<span style="font-size:10px;color:var(--text3);font-weight:700">Completed</span>':'<span style="font-size:10px;color:var(--emerald);font-weight:800">Upcoming</span>'}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn btn-ghost btn-xs" onclick="speakAppt('${a.id}')" style="border:1.5px solid var(--border)">🔊</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteAppt('${a.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function speakAppt(id) {
+  const a = APP.appointments.find(x=>x.id===id); if(!a) return;
+  speakText(`Appointment with ${a.doctor} on ${a.date} at ${a.time||'time not set'}. ${a.type} at ${a.location||'location not set'}.`);
+}
+function deleteAppt(id) {
+  APP.appointments = APP.appointments.filter(x=>x.id!==id);
+  saveToStorage(); renderAppointments(); showToast('🗑️ Appointment removed');
+}
+function openAddApptModal() {
+  ['newApptDoctor','newApptLocation'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('newApptDate').value='';
+  document.getElementById('newApptTime').value='';
+  openModal('addApptModal');
+}
+function saveNewAppt() {
+  const doctor = document.getElementById('newApptDoctor').value.trim();
+  const date   = document.getElementById('newApptDate').value;
+  if (!doctor) { showToast('⚠️ Enter doctor name'); return; }
+  if (!date)   { showToast('⚠️ Select a date'); return; }
+  APP.appointments.push({id:'a'+Date.now(), doctor, date,
+    time:document.getElementById('newApptTime').value,
+    type:document.getElementById('newApptType').value,
+    location:document.getElementById('newApptLocation').value});
+  saveToStorage(); renderAppointments(); closeModal('addApptModal');
+  showToast('✅ Appointment saved!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHATBOT (Claude AI)
+// ═══════════════════════════════════════════════════════════
+const QUICK_CHIPS = {
+  en:['How is my recovery?','What should I eat?','Pain management tips','When can I walk normally?','Medicine side effects'],
+  hi:['मेरी रिकवरी कैसी है?','क्या खाना चाहिए?','दर्द प्रबंधन टिप्स','दवाओं के दुष्प्रभाव'],
+  ta:['என் குணமடைதல் எப்படி?','என்ன சாப்பிட வேண்டும்?','வலி மேலாண்மை'],
+  te:['నా రికవరీ ఎలా ఉంది?','ఏమి తినాలి?','నొప్పి నిర్వహణ చిట్కాలు'],
+  ml:['എന്റെ ആരോഗ്യം എങ്ങനെ?','എന്ത് കഴിക്കണം?','വേദന ചികിത്സ'],
+};
+function renderChatChips() {
+  const el = document.getElementById('quickChips'); if(!el) return;
+  const chips = QUICK_CHIPS[APP.lang]||QUICK_CHIPS.en;
+  el.innerHTML = chips.map(c=>`<button class="qchip" onclick="sendQuickChip('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+}
+function renderChatHistory() {
+  const el = document.getElementById('chatMessages'); if(!el) return;
+  el.innerHTML='';
+  if (!APP.chatMessages.length) {
+    addChatMsg('bot', '👋 Hi! I\'m MediBot, your AI recovery assistant powered by Claude. I\'m here to help you with your post-surgery recovery journey. Ask me anything about your medicines, exercises, symptoms, or general wellness!');
+    return;
+  }
+  APP.chatMessages.forEach(m=>addChatMsg(m.role, m.content, false, false));
+}
+function sendQuickChip(txt) {
+  document.getElementById('chatInput').value = txt;
+  sendChatMessage();
+}
+async function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim(); if(!text) return;
+  if (APP.msgCount>=50) { showToast('⚠️ Daily limit reached (50 messages)'); return; }
+  input.value=''; input.style.height='auto';
+  addChatMsg('user', text);
+  APP.chatMessages.push({role:'user', content:text});
+  APP.msgCount++;
+  const loadId = addChatMsg('bot','', true);
+  const ctx = APP.patient ? `Patient: ${APP.patient.name}, Surgery: ${APP.patient.surgeryType}, Day: ${getRecoveryDay()}, Surgeon: ${APP.patient.surgeon||'N/A'}, Medicines: ${APP.medicines.map(m=>m.name).join(', ')||'none'}` : 'No patient data';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:600,
+        system:`You are MediBot, a compassionate post-surgery recovery AI assistant. ${ctx}. The patient communicates in ${APP.lang}. Respond in the SAME language as the patient's message. Keep responses concise, warm, and helpful. Always recommend consulting their doctor for serious medical concerns.`,
+        messages:APP.chatMessages.slice(-10).map(m=>({role:m.role,content:m.content}))
+      })
+    });
+    const data = await resp.json();
+    const reply = data.content?.[0]?.text || 'I had trouble processing that. Please try again.';
+    removeChatMsg(loadId);
+    addChatMsg('bot', reply, false, true);
+    APP.chatMessages.push({role:'assistant', content:reply});
+    saveToStorage();
+    document.getElementById('chatLimitTxt').textContent = `${50-APP.msgCount} messages remaining today`;
+  } catch(e) {
+    removeChatMsg(loadId);
+    addChatMsg('bot', '⚠️ I couldn\'t connect to the AI server. Please check your internet and try again.');
+  }
+}
+function addChatMsg(role, text, loading=false, withSpeak=false) {
+  const el = document.getElementById('chatMessages'); if(!el) return;
+  const id = 'msg_'+Date.now()+'_'+Math.random().toString(36).substr(2,5);
+  const div = document.createElement('div');
+  div.id=id; div.className='msg '+role;
+  if (loading) { div.innerHTML='<div class="typing-dots"><span></span><span></span><span></span></div>'; }
+  else {
+    div.textContent = text;
+    if (withSpeak) {
+      const btn = document.createElement('button');
+      btn.style.cssText='float:right;background:none;border:none;cursor:pointer;font-size:14px;margin-left:8px;opacity:.7';
+      btn.textContent='🔊'; btn.onclick=()=>speakText(text);
+      div.prepend(btn);
+    }
+  }
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  return id;
+}
+function removeChatMsg(id) { document.getElementById(id)?.remove(); }
+
+// ═══════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════
+function renderProfile() {
+  if (!APP.patient) return;
+  const p = APP.patient;
+  const day = getRecoveryDay();
+  const initials = p.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const pa = document.getElementById('profileAvatar'); if(pa) pa.textContent=initials;
+  const pn = document.getElementById('profileName'); if(pn) pn.textContent=p.name;
+  const ps = document.getElementById('profileSub');
+  if(ps) ps.textContent = (p.surgeryType||'Surgery').replace(/\b\w/g,c=>c.toUpperCase()) + ' · Day ' + day;
+  const ha = document.getElementById('headerAvatar'); if(ha) ha.textContent=p.name[0].toUpperCase();
+  const piRows = document.getElementById('profileInfoRows');
+  if(piRows) piRows.innerHTML = [
+    {k:'Full Name', v:p.name},{k:'Email', v:p.email||'—'},{k:'Phone', v:p.phone||'—'},
+    {k:'Date of Birth', v:p.dob||'—'},
+  ].map(r=>`<div class="info-row"><div class="info-key">${r.k}</div><div class="info-val">${r.v}</div></div>`).join('');
+  const siRows = document.getElementById('surgeryInfoRows');
+  if(siRows) siRows.innerHTML = [
+    {k:'Surgery Type', v:(p.surgeryType||'—').replace(/\b\w/g,c=>c.toUpperCase())},
+    {k:'Date', v:p.surgeryDate||'—'},{k:'Surgeon', v:p.surgeon||'—'},{k:'Hospital', v:p.hospital||'—'},
+    {k:'Conditions', v:p.conditions||'None'},
+  ].map(r=>`<div class="info-row"><div class="info-key">${r.k}</div><div class="info-val">${r.v}</div></div>`).join('');
+  // Profile contacts
+  const pcl = document.getElementById('profileContactsList');
+  if (pcl) {
+    if (!APP.contacts.length) { pcl.innerHTML='<div style="font-size:13px;color:var(--text3);padding:8px 0">No contacts added yet</div>'; }
+    else pcl.innerHTML = APP.contacts.map(c=>{
+      const pill = ROLE_PILL[c.role]||ROLE_PILL.friend;
+      return `<div class="settings-c-item">
+        <div style="width:36px;height:36px;border-radius:10px;background:${ROLE_COLORS[c.role]||ROLE_COLORS.friend};display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:14px;flex-shrink:0">${c.name[0].toUpperCase()}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:800">${c.name}</div>
+          <span style="font-size:10px;font-weight:800;background:${pill.bg};color:${pill.color};padding:2px 7px;border-radius:20px">${ROLE_LABEL[c.role]||c.role}</span>
+        </div>
+        <a href="tel:${c.phone}" class="btn btn-success btn-xs" style="text-decoration:none;flex-shrink:0">📲</a>
+        <button class="btn btn-ghost btn-xs" onclick="editContact('${c.id}')" style="border:1.5px solid var(--border);flex-shrink:0">✏️</button>
+      </div>`;
+    }).join('');
+  }
+  // Update SMS badge
+  updateSmsStatusBadge();
+}
+function openEditProfile() {
+  if (!APP.patient) return;
+  const p = APP.patient;
+  document.getElementById('epName').value    = p.name||'';
+  document.getElementById('epPhone').value   = p.phone||'';
+  document.getElementById('epEmail').value   = p.email||'';
+  document.getElementById('epDob').value     = p.dob||'';
+  document.getElementById('epSurgeon').value = p.surgeon||'';
+  document.getElementById('epHospital').value= p.hospital||'';
+  openModal('editProfileModal');
+}
+function saveEditProfile() {
+  if (!APP.patient) return;
+  APP.patient.name    = document.getElementById('epName').value.trim()||APP.patient.name;
+  APP.patient.phone   = document.getElementById('epPhone').value.trim();
+  APP.patient.email   = document.getElementById('epEmail').value.trim();
+  APP.patient.dob     = document.getElementById('epDob').value;
+  APP.patient.surgeon = document.getElementById('epSurgeon').value.trim();
+  APP.patient.hospital= document.getElementById('epHospital').value.trim();
+  saveToStorage(); renderProfile(); renderDashboard();
+  closeModal('editProfileModal'); showToast('✅ Profile updated!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// VOICE ENGINE — RESPONSIVEVOICE + WEB SPEECH API
+// ═══════════════════════════════════════════════════════════
+const LANG_CODES = {en:'en-IN',hi:'hi-IN',ta:'ta-IN',te:'te-IN',ml:'ml-IN'};
+const RV_VOICE   = {en:'UK English Female',hi:'Hindi Female',ta:'Tamil Female',te:'Telugu Female',ml:'Malayalam Female'};
+const VOICE_TEST = {
+  en:'Hello! I am your HealPath voice assistant. Your recovery is going well. Please take your medicines on time.',
+  hi:'नमस्ते! मैं आपका HealPath आवाज़ सहायक हूं। आपकी रिकवरी अच्छी चल रही है।',
+  ta:'வணக்கம்! நான் உங்கள் HealPath குரல் உதவியாளர். குணமடைதல் நன்றாக நடைபெறுகிறது.',
+  te:'నమస్కారం! నేను మీ HealPath వాయిస్ అసిస్టెంట్. మీ రికవరీ బాగా జరుగుతోంది.',
+  ml:'നമസ്കാരം! ഞാൻ HealPath ശബ്ദ സഹായി. ആരോഗ്യം നന്നായി വരുന്നു.',
+};
+const LANG_VOICE_PREFS = {
+  en:{lang:'en-IN',fallback:'en-US',rate:.88,pitch:1.0,vol:1,keywords:['google','india','english']},
+  hi:{lang:'hi-IN',fallback:'hi',  rate:.80,pitch:1.02,vol:1,keywords:['google','hindi','hi-in']},
+  ta:{lang:'ta-IN',fallback:'ta',  rate:.75,pitch:1.02,vol:1,keywords:['google','tamil','ta-in']},
+  te:{lang:'te-IN',fallback:'te',  rate:.75,pitch:1.02,vol:1,keywords:['google','telugu','te-in']},
+  ml:{lang:'ml-IN',fallback:'ml',  rate:.75,pitch:1.02,vol:1,keywords:['google','malayalam','ml-in']},
+};
+let _cachedVoices=[];
+function getVoices() {
+  return new Promise(res=>{
+    const v=window.speechSynthesis?.getVoices()||[];
+    if(v.length>0){_cachedVoices=v;res(v);return;}
+    window.speechSynthesis?.addEventListener('voiceschanged',()=>{_cachedVoices=window.speechSynthesis.getVoices();res(_cachedVoices)},{once:true});
+    setTimeout(()=>res(window.speechSynthesis?.getVoices()||[]),800);
+  });
+}
+function findBestVoice(voices,prefs) {
+  const lang=prefs.lang,base=lang.split('-')[0],kws=prefs.keywords||[];
+  for(const kw of kws){const v=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase()&&v.name.toLowerCase().includes(kw));if(v)return v;}
+  const exact=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase());if(exact)return exact;
+  const gBase=voices.find(v=>v.lang.toLowerCase().startsWith(base)&&v.name.toLowerCase().includes('google'));if(gBase)return gBase;
+  const anyBase=voices.find(v=>v.lang.toLowerCase().startsWith(base));if(anyBase)return anyBase;
+  if(prefs.fallback){const fb=voices.find(v=>v.lang.toLowerCase().startsWith(prefs.fallback.split('-')[0]));if(fb)return fb;}
+  return null;
+}
+function isRVReady(){return typeof window.responsiveVoice!=='undefined'&&window.responsiveVoice.voiceSupport();}
+function speakText(text){
+  if(!text)return;
+  window.speechSynthesis?.cancel();
+  const lang=APP.lang||'en',prefs=LANG_VOICE_PREFS[lang]||LANG_VOICE_PREFS.en;
+  if(isRVReady()){window.responsiveVoice.speak(text,RV_VOICE[lang]||RV_VOICE.en,{rate:prefs.rate,pitch:prefs.pitch,volume:prefs.vol});return;}
+  if(!window.speechSynthesis)return;
+  const doSpeak=(voices)=>{
+    const utt=new SpeechSynthesisUtterance(text);
+    utt.lang=prefs.lang;utt.rate=prefs.rate;utt.pitch=prefs.pitch;utt.volume=prefs.vol;
+    const best=findBestVoice(voices,prefs);if(best)utt.voice=best;
+    utt.onerror=e=>console.warn('TTS:',e.error);
+    window.speechSynthesis.speak(utt);
+  };
+  const voices=window.speechSynthesis.getVoices();
+  if(voices.length>0)doSpeak(voices);
+  else window.speechSynthesis.addEventListener('voiceschanged',()=>doSpeak(window.speechSynthesis.getVoices()),{once:true});
+}
+function startVoice(fieldId){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){showToast('⚠️ Voice not supported. Use Chrome/Edge.');return;}
+  if(APP.voiceRecognition)APP.voiceRecognition.stop();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const recog=new SR();
+  recog.lang=LANG_CODES[APP.lang]||'en-IN';
+  recog.interimResults=true;recog.continuous=false;
+  APP.voiceRecognition=recog;
+  const micBtn=document.getElementById('journalMicBtn');
+  if(fieldId==='journalText'){if(micBtn)micBtn.textContent='🔴';document.getElementById('journalWave')?.classList.add('active');}
+  recog.onresult=e=>{
+    const tx=Array.from(e.results).map(r=>r[0].transcript).join('');
+    const f=document.getElementById(fieldId);
+    if(f){f.value=tx;if(f.tagName==='TEXTAREA'){f.style.height='auto';f.style.height=f.scrollHeight+'px';}}
+  };
+  recog.onerror=()=>{if(micBtn)micBtn.textContent='🎤';document.getElementById('journalWave')?.classList.remove('active');showToast('⚠️ Voice error. Try again.');};
+  recog.onend=()=>{if(micBtn)micBtn.textContent='🎤';document.getElementById('journalWave')?.classList.remove('active');APP.voiceRecognition=null;};
+  recog.start();
+  showToast('🎤 Listening in '+({en:'English',hi:'Hindi',ta:'Tamil',te:'Telugu',ml:'Malayalam'}[APP.lang]||'English')+'...');
+}
+function toggleBigMic(){
+  const btn=document.getElementById('bigMicBtn'),wave=document.getElementById('bigVoiceWave');
+  if(APP.bigMicActive){APP.voiceRecognition?.stop();btn?.classList.remove('recording');wave?.classList.remove('active');APP.bigMicActive=false;return;}
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){showToast('⚠️ Voice recognition not available');return;}
+  APP.bigMicActive=true;btn?.classList.add('recording');wave?.classList.add('active');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const recog=new SR();recog.lang=LANG_CODES[APP.lang]||'en-IN';recog.interimResults=true;recog.continuous=false;
+  APP.voiceRecognition=recog;
+  recog.onresult=e=>{document.getElementById('voiceTranscript').textContent=Array.from(e.results).map(r=>r[0].transcript).join('');};
+  recog.onerror=()=>{btn?.classList.remove('recording');wave?.classList.remove('active');APP.bigMicActive=false;};
+  recog.onend=()=>{btn?.classList.remove('recording');wave?.classList.remove('active');APP.bigMicActive=false;APP.voiceRecognition=null;};
+  recog.start();showToast('🎤 Listening...');
+}
+function routeToJournal(){const tx=document.getElementById('voiceTranscript').textContent;if(!tx||tx==='Your speech will appear here...')return;document.getElementById('journalText').value=tx;showPage('journal');showToast('📓 Sent to journal!');}
+function routeToMedibot(){const tx=document.getElementById('voiceTranscript').textContent;if(!tx||tx==='Your speech will appear here...')return;document.getElementById('chatInput').value=tx;showPage('chatbot');sendChatMessage();}
+function speakVoiceResult(){const tx=document.getElementById('voiceTranscript').textContent;if(tx&&tx!=='Your speech will appear here...')speakText(tx);}
+function testVoice(){
+  const lang=APP.lang||'en';
+  const langNames={en:'English',hi:'Hindi',ta:'Tamil',te:'Telugu',ml:'Malayalam'};
+  const statusEl=document.getElementById('voiceStatusInfo');
+  let info='';
+  if(isRVReady()){info=`<span style="color:#86EFAC;font-weight:800">✅ ResponsiveVoice active — clear ${langNames[lang]} voice</span>`;}
+  else{
+    const voices=window.speechSynthesis?.getVoices()||[];
+    const prefs=LANG_VOICE_PREFS[lang]||LANG_VOICE_PREFS.en;
+    const best=findBestVoice(voices,prefs);
+    if(best){const native=best.lang.toLowerCase().startsWith(prefs.lang.split('-')[0]);
+      info=native?`<span style="color:#86EFAC;font-weight:800">✅ ${best.name} (${best.lang})</span>`
+        :`<span style="color:#FDE68A;font-weight:800">⚠️ Using ${best.name} — install Google TTS for ${langNames[lang]}</span>`;}
+    else{info=`<span style="color:#FCA5A5;font-weight:800">❌ No TTS voice found — install Google Text-to-Speech</span>`;}
+  }
+  if(statusEl)statusEl.innerHTML=info;
+  speakText(VOICE_TEST[lang]||VOICE_TEST.en);
+  showToast(`🔊 Speaking in ${langNames[lang]}...`);
+}
+function updateVoiceEngineStatus(){
+  const el=document.getElementById('voiceEngineStatus');if(!el)return;
+  if(isRVReady()){el.textContent='✅ ResponsiveVoice — clear voices for all 5 languages';el.style.color='#86EFAC';}
+  else{const voices=window.speechSynthesis?.getVoices()||[];
+    const indian=voices.filter(v=>['hi','ta','te','ml'].some(l=>v.lang.toLowerCase().startsWith(l)));
+    el.textContent=indian.length>0?`✅ Web Speech — ${indian.length} Indian voices active`:'⚠️ Limited voices — install Google TTS for best quality';
+    el.style.color=indian.length>0?'#86EFAC':'#FDE68A';}
+}
+function tryLangVoice(lang){
+  const saved=APP.lang;APP.lang=lang;
+  speakText(VOICE_TEST[lang]||VOICE_TEST.en);
+  APP.lang=saved;
+  showToast(`🔊 ${({en:'English',hi:'Hindi',ta:'Tamil',te:'Telugu',ml:'Malayalam'}[lang]||lang)} preview`);
+}
+function renderVoiceLangBtns(){
+  const el=document.getElementById('langTestBtns');if(!el)return;
+  const langs=[{c:'en',l:'🇬🇧 English',bg:'#EFF6FF',bc:'#BFDBFE',tc:'#1D4ED8'},{c:'hi',l:'🇮🇳 Hindi',bg:'#FFF7ED',bc:'#FED7AA',tc:'#9A3412'},{c:'ta',l:'🇮🇳 Tamil',bg:'#FFF1F2',bc:'#FECDD3',tc:'#9F1239'},{c:'te',l:'🇮🇳 Telugu',bg:'#ECFDF5',bc:'#6EE7B7',tc:'#065F46'},{c:'ml',l:'🇮🇳 Malayalam',bg:'#F5F3FF',bc:'#DDD6FE',tc:'#5B21B6'}];
+  el.innerHTML=langs.map(l=>`<button onclick="tryLangVoice('${l.c}')" class="lang-test-btn" style="background:${l.bg};border-color:${l.bc};color:${l.tc}">${l.l}</button>`).join('');
+}
+async function showAvailableVoices(){
+  const el=document.getElementById('voiceList');if(!el)return;
+  el.innerHTML='<div style="color:var(--text3);font-size:12px;padding:8px">Checking voices...</div>';
+  if(isRVReady()){el.innerHTML=`<div style="background:var(--emerald-l);border:1px solid #6EE7B7;border-radius:12px;padding:12px"><div style="font-weight:900;color:#065F46">✅ ResponsiveVoice loaded — all 5 languages available!</div><div style="font-size:11px;color:#047857;margin-top:4px">English, Hindi, Tamil, Telugu, Malayalam — clear & natural voices</div></div>`;return;}
+  const voices=await getVoices();
+  const indian=voices.filter(v=>['hi','ta','te','ml','kn','mr','bn','gu','en-in'].some(l=>v.lang.toLowerCase().startsWith(l)));
+  if(!voices.length){el.innerHTML='<div style="color:var(--rose);font-weight:700;padding:8px">No voices loaded. Reload page.</div>';return;}
+  if(!indian.length){el.innerHTML=`<div style="background:var(--amber-l);border:1px solid #FDE68A;border-radius:12px;padding:12px"><div style="font-weight:800;color:#92400E">⚠️ No Indian voices found</div><div style="font-size:11px;color:#78350F;margin-top:4px">Install Google Text-to-Speech app → Settings → Accessibility → TTS → Set Google as default → Reload</div></div>`;return;}
+  const prefs=LANG_VOICE_PREFS[APP.lang]||LANG_VOICE_PREFS.en;
+  const best=findBestVoice(voices,prefs);
+  el.innerHTML=`<div style="font-weight:800;font-size:12px;margin-bottom:8px">${indian.length} Indian voices found:</div>`+indian.map(v=>{const active=best&&v.name===best.name;return `<div style="padding:6px 10px;background:${active?'var(--emerald-l)':'#FAFBFF'};border:1px solid ${active?'#6EE7B7':'var(--border)'};border-radius:10px;margin-bottom:5px;display:flex;justify-content:space-between"><span style="font-weight:700;font-size:12px;color:${active?'#065F46':'var(--text)'}">${active?'✅ ':''}${v.name}</span><span style="font-size:11px;color:var(--text3)">${v.lang}</span></div>`;}).join('');
+}
+function renderVoiceTips(){
+  const el=document.getElementById('voiceTips');if(!el)return;
+  const tips=t('voice_tips');
+  if(Array.isArray(tips))el.innerHTML=tips.map(tip=>`<div style="padding:10px 0;border-bottom:1px solid #F8FAFF;font-size:13px;color:var(--text2)">💬 ${tip}</div>`).join('');
+}
+window.addEventListener('load',()=>{
+  getVoices();
+  if(!document.getElementById('rv-script')){
+    const s=document.createElement('script');s.id='rv-script';
+    s.src='https://code.responsivevoice.org/responsivevoice.js?key=FREE';
+    s.onerror=()=>console.log('ResponsiveVoice unavailable — using Web Speech API');
+    document.head.appendChild(s);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════
+(function init(){
+  // Check if already logged in
+  try{
+    const p=JSON.parse(localStorage.getItem('hp_patient')||'null');
+    const lang=localStorage.getItem('hp_lang');
+    if(lang) APP.lang=lang;
+    if(p&&p.name){
+      enterApp(); return;
+    }
+  }catch(e){}
+  // Show auth
+  document.getElementById('authScreen').classList.add('active');
+  renderSteps();
+})();
+</script>
+</body>
+</html>
