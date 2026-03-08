@@ -2,8 +2,6 @@
 
 A modern, responsive web application designed to support patients through their post-surgery recovery journey with personalized care plans, progress tracking, and health monitoring.
 
-![HealPath](https://img.shields.io/badge/version-1.0.0-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 ## ✨ Features
 
@@ -125,15 +123,6 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👨‍💻 Author
-
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- Email: your.email@example.com
 
 ## 🙏 Acknowledgments
 
@@ -141,9 +130,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Icons and emojis for enhanced user experience
 - Google Fonts for beautiful typography
 
-## 📞 Support
-
-For support, email support@healpath.com or open an issue in the GitHub repository.
 
 ## 🗺️ Roadmap
 
